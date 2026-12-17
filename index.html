@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<title>NutriPro — Gestão de Nutrição</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://unpkg.com/lucide@latest"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  *{ -webkit-tap-highlight-color:transparent; }
+  body{ font-family:'Plus Jakarta Sans',system-ui,sans-serif; background:#F1F5F4; color:#0F172A; }
+  .glass{ background:rgba(255,255,255,.88); backdrop-filter:blur(14px); }
+  .card{ background:#fff; border:1px solid #E8EFEC; border-radius:24px; box-shadow:0 4px 20px rgba(15,23,42,.04); }
+  .btn-primary{ background:linear-gradient(135deg,#059669,#0D9488); color:#fff; box-shadow:0 10px 20px rgba(5,150,105,.25); }
+  .btn-primary:active{ transform:scale(.98); }
+  .input{ width:100%; padding:13px 14px; border-radius:14px; border:1px solid #E2E8F0; outline:none; background:#F8FAFC; font-size:15px; }
+  .input:focus{ border-color:#059669; background:#fff; box-shadow:0 0 0 4px rgba(5,150,105,.12); }
+  .badge{ font-size:11px; font-weight:800; padding:4px 10px; border-radius:999px; text-transform:uppercase; letter-spacing:.04em; }
+  .hide-scrollbar::-webkit-scrollbar{display:none} .hide-scrollbar{scrollbar-width:none}
+  .hero-img{ object-fit:cover; width:100%; height:100%; }
+  .nav-active{ color:#059669 !important; } .nav-active span{ color:#059669; }
+  .nav-active .dot{ opacity:1; transform:scale(1); }
+  .dot{ width:5px; height:5px; border-radius:99px; background:#059669; opacity:0; transform:scale(0); transition:.2s; }
+  input,select,textarea{ font-size:16px !important; }
+</style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+<!-- ============ LOGIN ============ -->
+<div id="login-screen" class="min-h-screen flex items-center justify-center p-4 bg-[#0B2E25]">
+  <div class="w-full max-w- bg-white rounded- overflow-hidden shadow-2xl grid md:grid-cols-2 min-h-">
+    <!-- Lado Imagem -->
+    <div class="relative hidden md:block overflow-hidden">
+      <img id="login-hero-img" src="https://images.unsplash.com/photo-1512621776951-a57141f2eefd?q=80&w=1200&auto=format&fit=crop" class="absolute inset-0 w-full h-full object-cover" />
+      <div class="absolute inset-0 bg-gradient-to-t from-emerald-950/90 via-emerald-900/30 to-transparent"></div>
+      <div class="absolute bottom-0 p-8 text-white">
+        <span class="badge bg-white/20 text-white backdrop-blur">✦ Nutrição Inteligente</span>
+        <h2 class="text- leading-[1.1] font-extrabold mt-3">Sua evolução,<br>seu plano,<br><span class="text-emerald-300">em um só lugar.</span></h2>
+        <p class="text-white/80 text-sm mt-3 max-w-">Dieta personalizada, receitas fit da semana, evolução com gráficos e agenda integrada com sua nutri.</p>
+        <div class="flex gap-3 mt-5">
+          <div class="bg-white/10 backdrop-blur rounded-2xl px-3 py-2 text-center"><p class="font-extrabold text-lg leading-none">-5,3kg</p><p class="text- text-white/70 mt-1">Média / 60 dias</p></div>
+          <div class="bg-white/10 backdrop-blur rounded-2xl px-3 py-2 text-center"><p class="font-extrabold text-lg leading-none">4.9 ★</p><p class="text- text-white/70 mt-1">Avaliação clientes</p></div>
+          <div class="bg-white/10 backdrop-blur rounded-2xl px-3 py-2 text-center"><p class="font-extrabold text-lg leading-none">120+</p><p class="text- text-white/70 mt-1">Receitas Fit</p></div>
+        </div>
+      </div>
+      <div class="absolute top-6 left-6 flex items-center gap-2 bg-white/95 rounded-full pl-1.5 pr-4 py-1.5 shadow">
+        <span class="w-8 h-8 rounded-full bg-emerald-600 text-white flex items-center justify-center font-extrabold">N</span>
+        <span class="font-extrabold text-slate-900" id="login-app-name-side">NutriPro</span>
+      </div>
+    </div>
+
+    <!-- Lado Form -->
+    <div class="p-6 sm:p-9 flex flex-col justify-center">
+      <div class="md:hidden flex items-center gap-2 mb-6">
+        <span class="w-10 h-10 rounded-2xl bg-emerald-600 text-white flex items-center justify-center text-xl font-extrabold">N</span>
+        <div><p class="font-extrabold text-xl leading-none">NutriPro</p><p class="text-xs text-slate-500">Nutrição & Evolução</p></div>
+      </div>
+      <h1 class="text- font-extrabold leading-tight">Bem-vindo de volta 👋</h1>
+      <p class="text-sm text-slate-500 mt-1">Entre para ver sua dieta, evolução e consultas.</p>
+
+      <div id="login-error" class="hidden mt-4 p-3 rounded-xl bg-red-50 border border-red-200 text-red-700 text-sm font-medium"><span id="login-error-text"></span></div>
+
+      <form id="login-form" onsubmit="handleLogin(event)" class="space-y-4 mt-6">
+        <div><label class="text-xs font-bold text-slate-600 uppercase">E-mail</label><input type="email" id="login-email" required placeholder="seu@email.com" class="input mt-1" /></div>
+        <div><label class="text-xs font-bold text-slate-600 uppercase">Senha</label><div class="relative"><input type="password" id="login-password" required placeholder="••••••••" class="input mt-1 pr-12" /><button type="button" onclick="togglePasswordVisibility()" class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 p-1"><i data-lucide="eye" class="w-5 h-5"></i></button></div></div>
+        <button class="w-full py-3.5 rounded-2xl btn-primary font-bold">Entrar no Sistema →</button>
+      </form>
+
+      <div class="mt-6">
+        <p class="text- font-bold text-slate-400 uppercase tracking-wider text-center mb-3">Acesso Rápido — Demonstração</p>
+        <div class="grid grid-cols-2 gap-2">
+          <button onclick="quickLogin('admin@nutripro.com','admin123')" class="p-3 rounded-2xl bg-slate-900 text-white text-xs font-bold">👩‍⚕️ Admin / Nutri</button>
+          <button onclick="quickLogin('maria@cliente.com','123456')" class="p-3 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs font-bold">Maria • Alerta 48h</button>
+          <button onclick="quickLogin('joao@cliente.com','123456')" class="p-3 rounded-2xl bg-blue-50 border border-blue-200 text-blue-700 text-xs font-bold">João • Ativo</button>
+          <button onclick="quickLogin('ana@cliente.com','123456')" class="p-3 rounded-2xl bg-red-50 border border-red-200 text-red-700 text-xs font-bold">Ana • Vencida</button>
+        </div>
+      </div>
+      <div class="flex justify-center gap-3 mt-6 text-xs font-bold text-emerald-700">
+        <button onclick="shareApp()">Compartilhar</button><span class="text-slate-300">•</span><button onclick="triggerInstallPWA()">Instalar App</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ APP ============ -->
+<div id="app-shell" class="hidden min-h-screen flex-col">
+  <header class="sticky top-0 z-30 glass border-b border-slate-200/70">
+    <div class="max-w-7xl mx-auto px-4 h- flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <img id="header-logo-img" src="https://images.unsplash.com/photo-1490645935967-10de6ba17061?q=80&w=200&auto=format&fit=crop" class="w-10 h-10 rounded-2xl object-cover shadow-sm" />
+        <div class="truncate"><h2 id="header-app-name" class="font-extrabold leading-tight">NutriPro</h2><p id="header-user-role" class="text- text-slate-500 font-medium truncate">Painel</p></div>
+      </div>
+      <div class="flex items-center gap-2">
+        <button onclick="shareApp()" class="p-2.5 rounded-xl bg-slate-100 hover:bg-slate-200"><i data-lucide="share-2" class="w-4 h-4"></i></button>
+        <button onclick="logout()" class="p-2.5 rounded-xl bg-red-50 text-red-600"><i data-lucide="log-out" class="w-4 h-4"></i></button>
+      </div>
+    </div>
+    <nav id="desktop-nav" class="hidden md:flex max-w-7xl mx-auto px-4 gap-1 pb-2 overflow-x-auto hide-scrollbar"></nav>
+  </header>
+
+  <main id="main-content" class="flex-1 max-w-7xl w-full mx-auto px-4 py-5 pb-28 md:pb-10"></main>
+
+  <footer class="bg-white border-t border-slate-200 py-5 px-4 mb- md:mb-0">
+    <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-500">
+      <span id="footer-brand">© 2026 NutriPro. Todos os direitos reservados.</span>
+      <div id="footer-socials" class="flex items-center gap-4"></div>
+    </div>
+  </footer>
+  <nav id="mobile-nav" class="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-white/95 backdrop-blur border-t border-slate-200 flex justify-around px-1 pt-1.5 pb-[env(safe-area-inset-bottom)]"></nav>
+</div>
+
+<button id="fab-whatsapp" onclick="openWhatsAppSupport()" class="hidden fixed bottom- md:bottom-6 right-4 z-40 w- h- rounded-full bg-[#25D366] text-white shadow-[0_10px_25px_rgba(37,211,102,.45)] flex items-center justify-center active:scale-95"><i data-lucide="message-circle" class="w-7 h-7"></i></button>
+
+<div id="modal-overlay" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+  <div class="bg-white w-full sm:max-w-lg rounded-t- sm:rounded- shadow-2xl max-h- overflow-y-auto p-6">
+    <div class="flex items-center justify-between mb-4"><h3 id="modal-title" class="text-lg font-extrabold"></h3><button onclick="closeModal()" class="p-2 rounded-full bg-slate-100"><i data-lucide="x" class="w-5 h-5"></i></button></div>
+    <div id="modal-body"></div>
+  </div>
+</div>
+<div id="toast" class="hidden fixed top-16 left-1/2 -translate-x-1/2 z-[60] bg-slate-900 text-white px-4 py-2.5 rounded-full text-sm font-semibold shadow-xl"><span id="toast-text"></span></div>
+
+<script>
+/* ===== COLE AQUI TODO O SEU <script> ORIGINAL A PARTIR DE "const STORAGE_KEY" ===== */
+/* Apenas troque no DEFAULT_DB -> config: adicione estas imagens pré-cadastradas: */
+/*
+  config: {
+    appName:'NutriPro',
+    logoUrl:'https://images.unsplash.com/photo-1490645935967-10de6ba17061?q=80&w=200&auto=format&fit=crop',
+    loginImage:'https://images.unsplash.com/photo-1512621776951-a57141f2eefd?q=80&w=1200&auto=format&fit=crop',
+    heroImage:'https://images.unsplash.com/photo-1493770348161-369560ae357d?q=80&w=1200&auto=format&fit=crop',
+    dietImage:'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?q=80&w=1200&auto=format&fit=crop',
+    recipeImages: {
+      segunda:'https://images.unsplash.com/photo-1525351484163-7529414344d8?q=80&w=800&auto=format&fit=crop',
+      terca:'https://images.unsplash.com/photo-1484723091739-30a097e8f929?q=80&w=800&auto=format&fit=crop',
+      quarta:'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?q=80&w=800&auto=format&fit=crop',
+      quinta:'https://images.unsplash.com/photo-1490645935967-10de6ba17061?q=80&w=800&auto=format&fit=crop',
+      sexta:'https://images.unsplash.com/photo-1519708227418-c8fd9a32b7a2?q=80&w=800&auto=format&fit=crop',
+      sabado:'https://images.unsplash.com/photo-1512621776951-a57141f2eefd?q=80&w=800&auto=format&fit=crop',
+      domingo:'https://images.unsplash.com/photo-1488477181946-6428a0291777?q=80&w=800&auto=format&fit=crop'
+    }
+  }
+*/
+</script>
+</body>
+</html>
