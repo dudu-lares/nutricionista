@@ -1,77 +1,83 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-<meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"/>
 <title>NutriPro — Gestão de Nutrição</title>
+<meta name="description" content="Dieta personalizada, receitas fit, evolução com gráficos e agenda integrada com sua nutricionista."/>
+<meta property="og:type" content="website"/>
+<meta property="og:site_name" content="NutriPro"/>
+<meta property="og:title" content="NutriPro — Gestão de Nutrição"/>
+<meta property="og:description" content="Sua evolução, seu plano, em um só lugar."/>
+<meta property="og:url" content="https://dudu-lares.github.io/nutricionista/"/>
+<meta property="og:image" content="https://dudu-lares.github.io/nutricionista/og-cover.jpg"/>
+<meta property="og:image:type" content="image/jpeg"/>
+<meta property="og:image:width" content="1200"/>
+<meta property="og:image:height" content="630"/>
+<meta name="twitter:card" content="summary_large_image"/>
+<meta name="twitter:image" content="https://dudu-lares.github.io/nutricionista/og-cover.jpg"/>
 <script src="https://cdn.tailwindcss.com"></script>
 <script src="https://unpkg.com/lucide@latest"></script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
-  *{ -webkit-tap-highlight-color:transparent; }
-  body{ font-family:'Plus Jakarta Sans',system-ui,sans-serif; background:#F1F5F4; color:#0F172A; }
-  .glass{ background:rgba(255,255,255,.88); backdrop-filter:blur(14px); }
-  .card{ background:#fff; border:1px solid #E8EFEC; border-radius:24px; box-shadow:0 4px 20px rgba(15,23,42,.04); }
-  .btn-primary{ background:linear-gradient(135deg,#059669,#0D9488); color:#fff; box-shadow:0 10px 20px rgba(5,150,105,.25); }
-  .btn-primary:active{ transform:scale(.98); }
-  .input{ width:100%; padding:13px 14px; border-radius:14px; border:1px solid #E2E8F0; outline:none; background:#F8FAFC; font-size:15px; }
-  .input:focus{ border-color:#059669; background:#fff; box-shadow:0 0 0 4px rgba(5,150,105,.12); }
-  .badge{ font-size:11px; font-weight:800; padding:4px 10px; border-radius:999px; text-transform:uppercase; letter-spacing:.04em; }
-  .hide-scrollbar::-webkit-scrollbar{display:none} .hide-scrollbar{scrollbar-width:none}
-  .hero-img{ object-fit:cover; width:100%; height:100%; }
-  .nav-active{ color:#059669 !important; } .nav-active span{ color:#059669; }
-  .nav-active .dot{ opacity:1; transform:scale(1); }
-  .dot{ width:5px; height:5px; border-radius:99px; background:#059669; opacity:0; transform:scale(0); transition:.2s; }
-  input,select,textarea{ font-size:16px !important; }
+*{ -webkit-tap-highlight-color:transparent; }
+body{font-family:'Plus Jakarta Sans',system-ui,sans-serif;background:#F1F5F4;color:#0F172A}
+.glass{background:rgba(255,255,255,.9);backdrop-filter:blur(14px)}
+.card{background:#fff;border:1px solid #E8EFEC;border-radius:24px;box-shadow:0 4px 20px rgba(15,23,42,.04)}
+.btn-primary{background:linear-gradient(135deg,#059669,#0D9488);color:#fff;box-shadow:0 10px 20px rgba(5,150,105,.25)}
+.btn-primary:active{transform:scale(.98)}
+.input{width:100%;padding:13px 14px;border-radius:14px;border:1px solid #E2E8F0;outline:none;background:#F8FAFC;font-size:16px}
+.input:focus{border-color:#059669;background:#fff;box-shadow:0 0 0 4px rgba(5,150,105,.12)}
+.badge{font-size:11px;font-weight:800;padding:4px 10px;border-radius:999px;text-transform:uppercase;letter-spacing:.04em}
+.hide-scrollbar::-webkit-scrollbar{display:none}.hide-scrollbar{scrollbar-width:none}
+.nav-btn{color:#64748B}.nav-active{color:#059669!important}
+.dot{width:5px;height:5px;border-radius:99px;background:#059669;opacity:0;transform:scale(0);transition:.2s;margin:2px auto 0}
+.nav-active .dot{opacity:1;transform:scale(1)}
 </style>
 </head>
 <body class="min-h-screen flex flex-col">
 
-<!-- ============ LOGIN ============ -->
+<!-- LOGIN -->
 <div id="login-screen" class="min-h-screen flex items-center justify-center p-4 bg-[#0B2E25]">
-  <div class="w-full max-w- bg-white rounded- overflow-hidden shadow-2xl grid md:grid-cols-2 min-h-">
-    <!-- Lado Imagem -->
+  <div class="w-full max-w-4xl bg-white rounded-[28px] overflow-hidden shadow-2xl grid md:grid-cols-2 min-h-[600px]">
     <div class="relative hidden md:block overflow-hidden">
-      <img id="login-hero-img" src="https://images.unsplash.com/photo-1512621776951-a57141f2eefd?q=80&w=1200&auto=format&fit=crop" class="absolute inset-0 w-full h-full object-cover" />
+      <img src="https://images.unsplash.com/photo-1512621776951-a57141f2eefd?q=80&w=1200&auto=format&fit=crop" class="absolute inset-0 w-full h-full object-cover" alt=""/>
       <div class="absolute inset-0 bg-gradient-to-t from-emerald-950/90 via-emerald-900/30 to-transparent"></div>
-      <div class="absolute bottom-0 p-8 text-white">
-        <span class="badge bg-white/20 text-white backdrop-blur">✦ Nutrição Inteligente</span>
-        <h2 class="text- leading-[1.1] font-extrabold mt-3">Sua evolução,<br>seu plano,<br><span class="text-emerald-300">em um só lugar.</span></h2>
-        <p class="text-white/80 text-sm mt-3 max-w-">Dieta personalizada, receitas fit da semana, evolução com gráficos e agenda integrada com sua nutri.</p>
-        <div class="flex gap-3 mt-5">
-          <div class="bg-white/10 backdrop-blur rounded-2xl px-3 py-2 text-center"><p class="font-extrabold text-lg leading-none">-5,3kg</p><p class="text- text-white/70 mt-1">Média / 60 dias</p></div>
-          <div class="bg-white/10 backdrop-blur rounded-2xl px-3 py-2 text-center"><p class="font-extrabold text-lg leading-none">4.9 ★</p><p class="text- text-white/70 mt-1">Avaliação clientes</p></div>
-          <div class="bg-white/10 backdrop-blur rounded-2xl px-3 py-2 text-center"><p class="font-extrabold text-lg leading-none">120+</p><p class="text- text-white/70 mt-1">Receitas Fit</p></div>
-        </div>
-      </div>
       <div class="absolute top-6 left-6 flex items-center gap-2 bg-white/95 rounded-full pl-1.5 pr-4 py-1.5 shadow">
         <span class="w-8 h-8 rounded-full bg-emerald-600 text-white flex items-center justify-center font-extrabold">N</span>
-        <span class="font-extrabold text-slate-900" id="login-app-name-side">NutriPro</span>
+        <span class="font-extrabold">NutriPro</span>
+      </div>
+      <div class="absolute bottom-0 p-8 text-white">
+        <span class="badge bg-white/20 text-white">✦ Nutrição Inteligente</span>
+        <h2 class="text-4xl leading-[1.1] font-extrabold mt-3">Sua evolução,<br>seu plano,<br><span class="text-emerald-300">em um só lugar.</span></h2>
+        <p class="text-white/80 text-sm mt-3 max-w-sm">Dieta personalizada, receitas fit da semana, evolução com gráficos e agenda integrada com sua nutri.</p>
+        <div class="flex gap-3 mt-5">
+          <div class="bg-white/10 rounded-2xl px-3 py-2 text-center"><p class="font-extrabold text-lg leading-none">-5,3kg</p><p class="text-[11px] text-white/70 mt-1">Média / 60 dias</p></div>
+          <div class="bg-white/10 rounded-2xl px-3 py-2 text-center"><p class="font-extrabold text-lg leading-none">4.9 ★</p><p class="text-[11px] text-white/70 mt-1">Avaliação clientes</p></div>
+          <div class="bg-white/10 rounded-2xl px-3 py-2 text-center"><p class="font-extrabold text-lg leading-none">120+</p><p class="text-[11px] text-white/70 mt-1">Receitas Fit</p></div>
+        </div>
       </div>
     </div>
-
-    <!-- Lado Form -->
     <div class="p-6 sm:p-9 flex flex-col justify-center">
       <div class="md:hidden flex items-center gap-2 mb-6">
         <span class="w-10 h-10 rounded-2xl bg-emerald-600 text-white flex items-center justify-center text-xl font-extrabold">N</span>
-        <div><p class="font-extrabold text-xl leading-none">NutriPro</p><p class="text-xs text-slate-500">Nutrição & Evolução</p></div>
+        <div><p class="font-extrabold text-xl leading-none">NutriPro</p><p class="text-xs text-slate-500">Nutrição &amp; Evolução</p></div>
       </div>
-      <h1 class="text- font-extrabold leading-tight">Bem-vindo de volta 👋</h1>
+      <h1 class="text-3xl font-extrabold leading-tight">Bem-vindo de volta 👋</h1>
       <p class="text-sm text-slate-500 mt-1">Entre para ver sua dieta, evolução e consultas.</p>
-
       <div id="login-error" class="hidden mt-4 p-3 rounded-xl bg-red-50 border border-red-200 text-red-700 text-sm font-medium"><span id="login-error-text"></span></div>
-
-      <form id="login-form" onsubmit="handleLogin(event)" class="space-y-4 mt-6">
-        <div><label class="text-xs font-bold text-slate-600 uppercase">E-mail</label><input type="email" id="login-email" required placeholder="seu@email.com" class="input mt-1" /></div>
-        <div><label class="text-xs font-bold text-slate-600 uppercase">Senha</label><div class="relative"><input type="password" id="login-password" required placeholder="••••••••" class="input mt-1 pr-12" /><button type="button" onclick="togglePasswordVisibility()" class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 p-1"><i data-lucide="eye" class="w-5 h-5"></i></button></div></div>
+      <form onsubmit="handleLogin(event)" class="space-y-4 mt-6">
+        <div><label class="text-xs font-bold text-slate-600 uppercase">E-mail</label>
+        <input type="email" id="login-email" required placeholder="seu@email.com" class="input mt-1" autocomplete="username"/></div>
+        <div><label class="text-xs font-bold text-slate-600 uppercase">Senha</label>
+          <div class="relative"><input type="password" id="login-password" required placeholder="••••••••" class="input mt-1 pr-12" autocomplete="current-password"/>
+          <button type="button" onclick="togglePasswordVisibility()" class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 p-1"><i data-lucide="eye" class="w-5 h-5"></i></button></div>
+        </div>
         <button class="w-full py-3.5 rounded-2xl btn-primary font-bold">Entrar no Sistema →</button>
       </form>
-
       <div class="mt-6">
-        <p class="text- font-bold text-slate-400 uppercase tracking-wider text-center mb-3">Acesso Rápido — Demonstração</p>
+        <p class="text-[11px] font-bold text-slate-400 uppercase tracking-wider text-center mb-3">Acesso Rápido — Demonstração</p>
         <div class="grid grid-cols-2 gap-2">
           <button onclick="quickLogin('admin@nutripro.com','admin123')" class="p-3 rounded-2xl bg-slate-900 text-white text-xs font-bold">👩‍⚕️ Admin / Nutri</button>
           <button onclick="quickLogin('maria@cliente.com','123456')" class="p-3 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs font-bold">Maria • Alerta 48h</button>
@@ -80,70 +86,709 @@
         </div>
       </div>
       <div class="flex justify-center gap-3 mt-6 text-xs font-bold text-emerald-700">
-        <button onclick="shareApp()">Compartilhar</button><span class="text-slate-300">•</span><button onclick="triggerInstallPWA()">Instalar App</button>
+        <button onclick="shareApp()">Compartilhar</button><span class="text-slate-300">•</span>
+        <button onclick="triggerInstallPWA()">Instalar App</button>
       </div>
     </div>
   </div>
 </div>
 
-<!-- ============ APP ============ -->
+<!-- APP -->
 <div id="app-shell" class="hidden min-h-screen flex-col">
   <header class="sticky top-0 z-30 glass border-b border-slate-200/70">
-    <div class="max-w-7xl mx-auto px-4 h- flex items-center justify-between gap-3">
+    <div class="max-w-7xl mx-auto px-4 h-16 flex items-center justify-between gap-3">
       <div class="flex items-center gap-3 min-w-0">
-        <img id="header-logo-img" src="https://images.unsplash.com/photo-1490645935967-10de6ba17061?q=80&w=200&auto=format&fit=crop" class="w-10 h-10 rounded-2xl object-cover shadow-sm" />
-        <div class="truncate"><h2 id="header-app-name" class="font-extrabold leading-tight">NutriPro</h2><p id="header-user-role" class="text- text-slate-500 font-medium truncate">Painel</p></div>
+        <img src="https://images.unsplash.com/photo-1490645935967-10de6ba17061?q=80&w=200&auto=format&fit=crop" class="w-10 h-10 rounded-2xl object-cover shadow-sm" alt=""/>
+        <div class="truncate"><h2 class="font-extrabold leading-tight">NutriPro</h2><p id="header-user-role" class="text-xs text-slate-500 font-medium truncate">Painel</p></div>
       </div>
       <div class="flex items-center gap-2">
-        <button onclick="shareApp()" class="p-2.5 rounded-xl bg-slate-100 hover:bg-slate-200"><i data-lucide="share-2" class="w-4 h-4"></i></button>
+        <button onclick="shareApp()" class="p-2.5 rounded-xl bg-slate-100"><i data-lucide="share-2" class="w-4 h-4"></i></button>
         <button onclick="logout()" class="p-2.5 rounded-xl bg-red-50 text-red-600"><i data-lucide="log-out" class="w-4 h-4"></i></button>
       </div>
     </div>
     <nav id="desktop-nav" class="hidden md:flex max-w-7xl mx-auto px-4 gap-1 pb-2 overflow-x-auto hide-scrollbar"></nav>
   </header>
-
   <main id="main-content" class="flex-1 max-w-7xl w-full mx-auto px-4 py-5 pb-28 md:pb-10"></main>
-
-  <footer class="bg-white border-t border-slate-200 py-5 px-4 mb- md:mb-0">
-    <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-500">
-      <span id="footer-brand">© 2026 NutriPro. Todos os direitos reservados.</span>
-      <div id="footer-socials" class="flex items-center gap-4"></div>
-    </div>
+  <footer class="bg-white border-t border-slate-200 py-5 px-4 mb-16 md:mb-0">
+    <div class="max-w-7xl mx-auto text-xs text-slate-500">© 2026 NutriPro. Todos os direitos reservados.</div>
   </footer>
   <nav id="mobile-nav" class="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-white/95 backdrop-blur border-t border-slate-200 flex justify-around px-1 pt-1.5 pb-[env(safe-area-inset-bottom)]"></nav>
 </div>
 
-<button id="fab-whatsapp" onclick="openWhatsAppSupport()" class="hidden fixed bottom- md:bottom-6 right-4 z-40 w- h- rounded-full bg-[#25D366] text-white shadow-[0_10px_25px_rgba(37,211,102,.45)] flex items-center justify-center active:scale-95"><i data-lucide="message-circle" class="w-7 h-7"></i></button>
-
-<div id="modal-overlay" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
-  <div class="bg-white w-full sm:max-w-lg rounded-t- sm:rounded- shadow-2xl max-h- overflow-y-auto p-6">
-    <div class="flex items-center justify-between mb-4"><h3 id="modal-title" class="text-lg font-extrabold"></h3><button onclick="closeModal()" class="p-2 rounded-full bg-slate-100"><i data-lucide="x" class="w-5 h-5"></i></button></div>
-    <div id="modal-body"></div>
-  </div>
-</div>
+<button id="fab-whatsapp" onclick="openWhatsAppSupport()" class="hidden fixed bottom-20 md:bottom-6 right-4 z-40 w-14 h-14 rounded-full bg-[#25D366] text-white shadow-lg items-center justify-center active:scale-95"><i data-lucide="message-circle" class="w-7 h-7 mx-auto"></i></button>
 <div id="toast" class="hidden fixed top-16 left-1/2 -translate-x-1/2 z-[60] bg-slate-900 text-white px-4 py-2.5 rounded-full text-sm font-semibold shadow-xl"><span id="toast-text"></span></div>
 
 <script>
-/* ===== COLE AQUI TODO O SEU <script> ORIGINAL A PARTIR DE "const STORAGE_KEY" ===== */
-/* Apenas troque no DEFAULT_DB -> config: adicione estas imagens pré-cadastradas: */
-/*
-  config: {
-    appName:'NutriPro',
-    logoUrl:'https://images.unsplash.com/photo-1490645935967-10de6ba17061?q=80&w=200&auto=format&fit=crop',
-    loginImage:'https://images.unsplash.com/photo-1512621776951-a57141f2eefd?q=80&w=1200&auto=format&fit=crop',
-    heroImage:'https://images.unsplash.com/photo-1493770348161-369560ae357d?q=80&w=1200&auto=format&fit=crop',
-    dietImage:'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?q=80&w=1200&auto=format&fit=crop',
-    recipeImages: {
-      segunda:'https://images.unsplash.com/photo-1525351484163-7529414344d8?q=80&w=800&auto=format&fit=crop',
-      terca:'https://images.unsplash.com/photo-1484723091739-30a097e8f929?q=80&w=800&auto=format&fit=crop',
-      quarta:'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?q=80&w=800&auto=format&fit=crop',
-      quinta:'https://images.unsplash.com/photo-1490645935967-10de6ba17061?q=80&w=800&auto=format&fit=crop',
-      sexta:'https://images.unsplash.com/photo-1519708227418-c8fd9a32b7a2?q=80&w=800&auto=format&fit=crop',
-      sabado:'https://images.unsplash.com/photo-1512621776951-a57141f2eefd?q=80&w=800&auto=format&fit=crop',
-      domingo:'https://images.unsplash.com/photo-1488477181946-6428a0291777?q=80&w=800&auto=format&fit=crop'
-    }
-  }
-*/
+let USERS={
+ 'admin@nutripro.com':{pass:'admin123',name:'Dra. Nutri',role:'Admin / Nutri',admin:true,weight:[82,80.5,79,77.8,76.7]},
+ 'maria@cliente.com':{pass:'123456',name:'Maria',role:'Cliente • Alerta 48h',status:'alerta',weight:[74,72.8,71.5,70.9,69.8],phone:'5531999990001',planType:'Mensal',planValue:250,paid:false,dueDate:new Date(Date.now()+2*864e5).toISOString().slice(0,10)},
+ 'joao@cliente.com':{pass:'123456',name:'João',role:'Cliente • Ativo',status:'ativo',weight:[92,90.4,89.1,87.6,86.2],phone:'5531999990002',planType:'Mensal',planValue:250,paid:true,dueDate:new Date(Date.now()+20*864e5).toISOString().slice(0,10)},
+ 'ana@cliente.com':{pass:'123456',name:'Ana',role:'Cliente • Vencida',status:'vencida',weight:[68,67.5,67.1,66.8,66.5],phone:'5531999990003',planType:'Trimestral',planValue:600,paid:false,dueDate:new Date(Date.now()-5*864e5).toISOString().slice(0,10)}
+};
+let MEALS=[
+ {time:'07:00',name:'Café da manhã',items:'Omelete de 2 ovos, tapioca com queijo minas, café sem açúcar',kcal:380,icon:'coffee'},
+ {time:'10:00',name:'Lanche da manhã',items:'Iogurte natural, banana e 1 colher de aveia',kcal:210,icon:'apple'},
+ {time:'12:30',name:'Almoço',items:'Frango grelhado 150g, arroz integral, feijão, salada à vontade',kcal:620,icon:'utensils'},
+ {time:'16:00',name:'Lanche da tarde',items:'Whey protein e castanhas (30g)',kcal:240,icon:'cup-soda'},
+ {time:'19:30',name:'Jantar',items:'Salmão ou tilápia, batata-doce e brócolis no vapor',kcal:520,icon:'fish'},
+ {time:'21:30',name:'Ceia',items:'Chá de camomila e 1 fatia de queijo branco',kcal:90,icon:'moon'}
+];
+const DEFAULT_USERS=JSON.parse(JSON.stringify(USERS));
+const PREPARO_PADRAO={
+ 'Frango grelhado com quinoa':'1. Tempere o frango com alho, limão, sal e páprica e deixe 15 min.\n2. Grelhe 6 min de cada lado.\n3. Cozinhe a quinoa em água com sal por 15 min.\n4. Monte o prato com legumes no vapor e fio de azeite.',
+ 'Panqueca de banana fit':'1. Amasse 1 banana e misture com 2 ovos e 3 colheres de aveia.\n2. Aqueça frigideira antiaderente em fogo baixo.\n3. Despeje a massa, tampe e vire após 2 min.\n4. Sirva com canela e morangos.',
+ 'Bowl de salada completa':'1. Cozinhe grão-de-bico e ovos.\n2. Corte tomate, pepino, cenoura e folhas.\n3. Monte o bowl em camadas.\n4. Tempere com azeite, limão e sal.',
+ 'Wrap integral de atum':'1. Misture atum, iogurte natural, cenoura ralada e cheiro-verde.\n2. Espalhe no wrap integral.\n3. Adicione alface e tomate.\n4. Enrole firme e corte ao meio.',
+ 'Salmão com batata-doce':'1. Asse a batata-doce em cubos a 200°C por 30 min.\n2. Tempere o salmão com sal, pimenta e limão.\n3. Grelhe com a pele para baixo por 6 min.\n4. Sirva com brócolis no vapor.'
+};
+let RECIPES=[
+ {day:'Segunda',name:'Frango grelhado com quinoa',img:'https://images.unsplash.com/photo-1525351484163-7529414344d8?q=80&w=800&auto=format&fit=crop',kcal:540},
+ {day:'Terça',name:'Panqueca de banana fit',img:'https://images.unsplash.com/photo-1484723091739-30a097e8f929?q=80&w=800&auto=format&fit=crop',kcal:320},
+ {day:'Quarta',name:'Bowl de salada completa',img:'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?q=80&w=800&auto=format&fit=crop',kcal:460},
+ {day:'Quinta',name:'Wrap integral de atum',img:'https://images.unsplash.com/photo-1490645935967-10de6ba17061?q=80&w=800&auto=format&fit=crop',kcal:410},
+ {day:'Sexta',name:'Salmão com legumes',img:'https://images.unsplash.com/photo-1519708227418-c8fd9a32b7a2?q=80&w=800&auto=format&fit=crop',kcal:580},
+ {day:'Sábado',name:'Salada mediterrânea',img:'https://images.unsplash.com/photo-1512621776951-a57141f2eefd?q=80&w=800&auto=format&fit=crop',kcal:390},
+ {day:'Domingo',name:'Sobremesa fit de frutas',img:'https://images.unsplash.com/photo-1488477181946-6428a0291777?q=80&w=800&auto=format&fit=crop',kcal:180}
+];
+RECIPES.forEach((r,i)=>{r.preparo=PREPARO_PADRAO[r.name]||'';r.client=['maria@cliente.com','joao@cliente.com','ana@cliente.com'][i%3];r.desc=r.desc||'';});
+const _iso=n=>new Date(Date.now()+n*864e5).toISOString().slice(0,10);
+let AGENDA=[
+ {date:_iso(0).split('-').reverse().join('/'),dateISO:_iso(0),time:'09:00',who:'Maria',type:'Retorno presencial',value:250,paid:false},
+ {date:_iso(1).split('-').reverse().join('/'),dateISO:_iso(1),time:'14:30',who:'João',type:'Avaliação online',value:250,paid:true},
+ {date:_iso(3).split('-').reverse().join('/'),dateISO:_iso(3),time:'16:00',who:'Ana',type:'Retorno presencial',value:600,paid:false},
+ {date:_iso(7).split('-').reverse().join('/'),dateISO:_iso(7),time:'10:00',who:'Maria',type:'Avaliação online',value:250,paid:false}
+];
+
+let CONFIG={appName:'NutriPro',whatsapp:'',logoUrl:'',ogTitle:'NutriPro — Seu Plano Nutricional',ogDesc:'Acesse sua dieta, evolução e consultas.',ogImage:'https://dudu-lares.github.io/nutricionista/og-cover.jpg',instagram:'',facebook:'',youtube:''};
+let FICHA={cafe:'',almoco:'',tarde:'',janta:'',hydration:'2,5 L por dia',notes:''};
+let CUSTOM_TABS=[], MENU_LINKS=[];
+const PLAN_CATS=[['cafe','Café da manhã'],['almoco','Almoço'],['tarde','Café da tarde'],['janta','Janta']];
+let PLANS={
+ cafe:[{id:'cafe1',name:'Café 1',items:'Omelete de 2 ovos + tapioca com queijo minas + café sem açúcar',kcal:380},
+       {id:'cafe2',name:'Café 2',items:'Iogurte natural + banana + aveia + mel',kcal:320},
+       {id:'cafe3',name:'Café 3',items:'Pão integral + ricota temperada + mamão',kcal:340}],
+ almoco:[{id:'almoco1',name:'Almoço 1',items:'Frango grelhado 150g + arroz integral + feijão + salada',kcal:620},
+         {id:'almoco2',name:'Almoço 2',items:'Peixe assado + batata-doce + brócolis',kcal:560},
+         {id:'almoco3',name:'Almoço 3',items:'Carne moída magra + quinoa + legumes salteados',kcal:590}],
+ tarde:[{id:'tarde1',name:'Tarde 1',items:'Whey protein + castanhas 30g',kcal:240},
+        {id:'tarde2',name:'Tarde 2',items:'Fruta + iogurte grego',kcal:190},
+        {id:'tarde3',name:'Tarde 3',items:'Sanduíche natural de frango',kcal:300}],
+ janta:[{id:'janta1',name:'Janta 1',items:'Salmão + batata-doce + brócolis no vapor',kcal:520},
+        {id:'janta2',name:'Janta 2',items:'Sopa de legumes com frango desfiado',kcal:380},
+        {id:'janta3',name:'Janta 3',items:'Omelete de claras + salada grande',kcal:330}]
+};
+try{ const db=JSON.parse(localStorage.getItem('nutripro_db')||'null');
+ if(db){ USERS=db.users||USERS; MEALS=db.meals||MEALS; RECIPES=db.recipes||RECIPES; AGENDA=db.agenda||AGENDA; CONFIG={...CONFIG,...(db.config||{})}; FICHA=db.ficha||FICHA; CUSTOM_TABS=db.customTabs||[]; MENU_LINKS=db.menuLinks||[]; if(db.plans) PLANS=db.plans;
+ const seedUsers=JSON.parse(JSON.stringify(DEFAULT_USERS));
+ Object.entries(seedUsers).forEach(([e,su])=>{ if(USERS[e]) Object.keys(su).forEach(k=>{ if(USERS[e][k]===undefined||USERS[e][k]==='') USERS[e][k]=su[k]; }); });
+ const isoOff=n=>new Date(Date.now()+n*864e5).toISOString().slice(0,10);
+ AGENDA.forEach((a,i)=>{ if(!a.dateISO){ a.dateISO=a.date==='Hoje'?isoOff(0):a.date==='Amanhã'?isoOff(1):isoOff(i+2);
+   a.date=a.dateISO.split('-').reverse().join('/'); } if(a.paid===undefined)a.paid=false; });
+ RECIPES.forEach(r=>{ if(!r.preparo) r.preparo=PREPARO_PADRAO[r.name]||''; if(!r.client||r.client==='todos')r.client='maria@cliente.com'; });
+ } }catch(e){}
+function saveDB(){ localStorage.setItem('nutripro_db',JSON.stringify({users:USERS,meals:MEALS,recipes:RECIPES,agenda:AGENDA,config:CONFIG,ficha:FICHA,customTabs:CUSTOM_TABS,menuLinks:MENU_LINKS,plans:PLANS})); }
+window.addEventListener('storage',e=>{ if(e.key==='nutripro-db'&&currentUser){ loadDB(); buildNav(); go(currentView); } });
+let currentUser=null,currentView='inicio',chart=null;
+let checked=JSON.parse(localStorage.getItem('nutripro_checked')||'{}');
+
+function icons(){ if(window.lucide) lucide.createIcons(); }
+function refresh(){ if(currentUser) go(currentView); }
+function toast(msg){ const t=document.getElementById('toast'); document.getElementById('toast-text').textContent=msg; t.classList.remove('hidden'); setTimeout(()=>t.classList.add('hidden'),2500); }
+function showError(m){ document.getElementById('login-error-text').textContent=m; document.getElementById('login-error').classList.remove('hidden'); }
+function doLogin(email,pass){
+ email=(email||'').trim().toLowerCase(); const u=USERS[email];
+ if(!u||u.pass!==pass){ showError('E-mail ou senha incorretos. Use um dos acessos rápidos abaixo.'); return; }
+ document.getElementById('login-error').classList.add('hidden');
+ currentUser={email,...u}; sessionStorage.setItem('nutripro_user',email); enterApp();
+}
+function handleLogin(e){ e.preventDefault(); doLogin(document.getElementById('login-email').value,document.getElementById('login-password').value); }
+function quickLogin(email,pass){ document.getElementById('login-email').value=email; document.getElementById('login-password').value=pass; doLogin(email,pass); }
+function togglePasswordVisibility(){ const i=document.getElementById('login-password'); i.type=i.type==='password'?'text':'password'; }
+function logout(){ sessionStorage.removeItem('nutripro_user'); currentUser=null;
+ document.getElementById('app-shell').classList.add('hidden'); document.getElementById('app-shell').classList.remove('flex');
+ document.getElementById('login-screen').classList.remove('hidden');
+ const f=document.getElementById('fab-whatsapp'); f.classList.add('hidden'); f.classList.remove('flex'); icons(); }
+function enterApp(){
+ document.getElementById('login-screen').classList.add('hidden');
+ const s=document.getElementById('app-shell'); s.classList.remove('hidden'); s.classList.add('flex');
+ document.getElementById('header-user-role').textContent=currentUser.name+' • '+currentUser.role;
+ const f=document.getElementById('fab-whatsapp'); f.classList.remove('hidden'); f.classList.add('flex');
+ buildNav(); go('inicio');
+}
+function navItems(){ const base=[['inicio','home','Início'],['dieta','utensils','Dieta'],['receitas','chef-hat','Receitas'],['evolucao','trending-down','Evolução'],['agenda','calendar','Agenda']];
+ if(currentUser.admin) base.push(['clientes','users','Clientes'],['admin','settings-2','Admin']);
+ CUSTOM_TABS.forEach((t,i)=>base.push(['custom'+i,'file-text',t.label])); return base; }
+function buildNav(){
+ document.getElementById('desktop-nav').innerHTML=navItems().map(([v,i,l])=>
+  `<button data-nav="${v}" onclick="go('${v}')" class="nav-btn flex items-center gap-2 px-4 py-2 rounded-full text-sm font-bold hover:bg-emerald-50"><i data-lucide="${i}" class="w-4 h-4"></i>${l}</button>`).join('');
+ document.getElementById('mobile-nav').innerHTML=navItems().map(([v,i,l])=>
+  `<button data-nav="${v}" onclick="go('${v}')" class="nav-btn flex flex-col items-center px-2 py-1 text-[11px] font-bold"><i data-lucide="${i}" class="w-5 h-5"></i><span>${l}</span><span class="dot"></span></button>`).join('');
+}
+function go(view){ currentView=view; currentView=view;
+ document.querySelectorAll('[data-nav]').forEach(b=>b.classList.toggle('nav-active',b.dataset.nav===view));
+ if(view.startsWith('custom')){ const t=CUSTOM_TABS[+view.slice(6)]; document.getElementById('main-content').innerHTML=`<h1 class="text-2xl font-extrabold mb-4">${t?t.label:''}</h1><div class="card p-5 whitespace-pre-wrap">${t?t.content:''}</div>`; icons(); return; }
+ ({inicio:viewInicio,dieta:viewDieta,receitas:viewReceitas,evolucao:viewEvolucao,agenda:viewAgenda,clientes:viewClientes,admin:viewAdmin}[view]||viewInicio)();
+ icons(); window.scrollTo({top:0});
+}
+function totalKcal(){ return MEALS.reduce((a,m)=>a+m.kcal,0); }
+
+let dashFilter={user:'',dueDay:'',dueMonth:'',dueYear:'',day:'',month:'',year:''};
+function picklist(field,max,label,cur){ return `<select onchange="dashFilter.${field}=this.value;viewDashboard();icons()" class="input"><option value="">${label}</option>${Array.from({length:max},(_,i)=>i+1).map(n=>`<option value="${n}" ${+cur===n?'selected':''}>${String(n).padStart(2,'0')}</option>`).join('')}</select>`; }
+function yearPick(field,cur){ const y=new Date().getFullYear(); return `<select onchange="dashFilter.${field}=this.value;viewDashboard();icons()" class="input"><option value="">Ano</option>${[y-1,y,y+1,y+2].map(n=>`<option value="${n}" ${+cur===n?'selected':''}>${n}</option>`).join('')}</select>`; }
+function fullDate(iso){ if(!iso) return '—'; const d=new Date(iso+'T00:00:00');
+ return d.toLocaleDateString('pt-BR',{weekday:'long',day:'2-digit',month:'long',year:'numeric'}); }
+function money(v){ return 'R$ '+(+v||0).toLocaleString('pt-BR',{minimumFractionDigits:2}); }
+function viewDashboard(){ if(!currentUser.admin) return go('inicio');
+ const clients=Object.entries(USERS).filter(([,u])=>!u.admin);
+ const paid=clients.filter(([,u])=>u.paid), unpaid=clients.filter(([,u])=>!u.paid);
+ const active=clients.filter(([,u])=>u.status==='ativo');
+ const today=new Date(); today.setHours(0,0,0,0);
+ const daysTo=d=>d?Math.round((new Date(d+'T00:00:00')-today)/864e5):null;
+ const payAlerts=clients.filter(([,u])=>!u.paid&&u.dueDate&&daysTo(u.dueDate)<=3);
+ const agendaAlerts=AGENDA.filter(a=>a.dateISO&&daysTo(a.dateISO)>=0&&daysTo(a.dateISO)<=2);
+ const weekDays=['Domingo','Segunda','Terça','Quarta','Quinta','Sexta','Sábado'];
+ const recipeToday=RECIPES.find(r=>r.day===weekDays[today.getDay()]);
+ const matchDate=(iso,d,m,y)=>{ if(!d&&!m&&!y) return true; if(!iso) return false;
+   const [yy,mm,dd]=iso.split('-'); return (!d||+dd===+d)&&(!m||+mm===+m)&&(!y||+yy===+y); };
+ const filtered=clients.filter(([e,u])=>(!dashFilter.user||e===dashFilter.user)&&matchDate(u.dueDate,dashFilter.dueDay,dashFilter.dueMonth,dashFilter.dueYear));
+ const filteredAgenda=AGENDA.filter(a=>{ if(!a.dateISO) return !dashFilter.day&&!dashFilter.month&&!dashFilter.year;
+   const [y,m,d]=a.dateISO.split('-');
+   return (!dashFilter.day||+d===+dashFilter.day)&&(!dashFilter.month||+m===+dashFilter.month)&&(!dashFilter.year||+y===+dashFilter.year); });
+ const card=(icon,v,l,c='text-emerald-600')=>`<div class="card p-4"><i data-lucide="${icon}" class="w-5 h-5 ${c}"></i><p class="font-extrabold text-xl mt-2">${v}</p><p class="text-xs text-slate-500">${l}</p></div>`;
+ document.getElementById('main-content').innerHTML=`
+ <h1 class="text-2xl font-extrabold mb-1">Relatório do sistema</h1>
+ <p class="text-sm text-slate-500 mb-5">Olá, ${currentUser.name}. Resumo de clientes, pagamentos, agenda e alertas.</p>
+ <button onclick="dashFilter={user:'',dueDay:'',dueMonth:'',dueYear:'',day:'',month:'',year:''};viewDashboard();icons()" class="px-4 py-2 rounded-xl bg-slate-900 text-white text-sm font-bold mb-4">Limpar filtros</button>
+ <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-4">
+  ${card('users',clients.length,'Clientes cadastrados')}
+  ${card('user-check',active.length,'Clientes ativos')}
+  ${card('badge-check',paid.length+' • '+money(paid.reduce((a,[,u])=>a+(+u.planValue||0),0)),'Pagaram')}
+  ${card('alarm-clock',unpaid.length+' • '+money(unpaid.reduce((a,[,u])=>a+(+u.planValue||0),0)),'Faltam pagar','text-red-500')}
+ </div>
+ <div class="space-y-2 mb-5">
+  ${recipeToday?`<div class="p-4 rounded-2xl bg-emerald-50 border border-emerald-200 text-sm">🍽️ <b>Receita do dia (${weekDays[today.getDay()]}):</b> ${recipeToday.name} • ${recipeToday.kcal} kcal</div>`:''}
+  ${payAlerts.map(([,u])=>`<div class="p-4 rounded-2xl ${daysTo(u.dueDate)<0?'bg-red-50 border-red-200':'bg-amber-50 border-amber-200'} border text-sm">💳 <b>Pagamento:</b> ${u.name} ${daysTo(u.dueDate)<0?'está vencido há '+Math.abs(daysTo(u.dueDate))+' dia(s)':'vence em '+daysTo(u.dueDate)+' dia(s)'} • ${money(u.planValue)}</div>`).join('')}
+  ${agendaAlerts.map(a=>`<div class="p-4 rounded-2xl bg-blue-50 border border-blue-200 text-sm">📅 <b>Consulta próxima:</b> ${a.who} • ${a.date} às ${a.time} (${daysTo(a.dateISO)===0?'hoje':'em '+daysTo(a.dateISO)+' dia(s)'})</div>`).join('')}
+ </div>
+ <div class="card p-4 mb-4"><b>Filtrar clientes</b>
+  <div class="grid sm:grid-cols-2 gap-2 mt-3">
+   <select onchange="dashFilter.user=this.value;viewDashboard();icons()" class="input">
+    <option value="">Todos os usuários</option>
+    ${clients.map(([e,u])=>`<option value="${e}" ${dashFilter.user===e?'selected':''}>${u.name}</option>`).join('')}</select>
+   <div><p class="text-xs font-bold text-slate-500 mb-1">VENCIMENTO (DATA COMPLETA)</p>
+    <div class="grid grid-cols-3 gap-2">${picklist('dueDay',31,'Dia',dashFilter.dueDay)}${picklist('dueMonth',12,'Mês',dashFilter.dueMonth)}${yearPick('dueYear',dashFilter.dueYear)}</div></div>
+  </div>
+  <div class="mt-4 space-y-2">${filtered.map(([,u])=>`
+   <div class="flex flex-wrap gap-2 items-center justify-between bg-slate-50 rounded-xl p-3 text-sm">
+    <b>${u.name}</b><span class="badge ${u.status==='ativo'?'bg-emerald-50 text-emerald-700':u.status==='alerta'?'bg-amber-50 text-amber-700':'bg-red-50 text-red-700'}">${u.status}</span>
+    <span>${u.planType||'Sem plano'} • ${money(u.planValue)}</span>
+    <span>Vence: ${fullDate(u.dueDate)}</span>
+    <span class="font-bold ${u.paid?'text-emerald-700':'text-red-600'}">${u.paid?'✓ Pago':'✗ Não pago'}</span>
+   </div>`).join('')||'<p class="text-sm text-slate-500">Nenhum cliente neste filtro.</p>'}</div>
+ </div>
+ <button onclick="dashFilter={user:'',dueDay:'',dueMonth:'',dueYear:'',day:'',month:'',year:''};viewDashboard();icons()" class="px-4 py-2 rounded-xl bg-slate-900 text-white text-sm font-bold mb-4">Limpar filtros</button>
+ <div class="card p-4"><b>Agenda de hoje — ${fullDate(today.toISOString().slice(0,10))}</b>
+  ${(()=>{ const now=new Date(); const hhmm=String(now.getHours()).padStart(2,'0')+':'+String(now.getMinutes()).padStart(2,'0');
+    const todays=AGENDA.filter(a=>a.dateISO===today.toISOString().slice(0,10)).sort((a,b)=>a.time.localeCompare(b.time));
+    const next=todays.find(a=>a.time>=hhmm);
+    if(!todays.length) return '<p class="text-sm text-slate-500 mt-3">Nenhuma consulta hoje. Veja todas na aba Agenda.</p>';
+    return (next?`<div class="mt-3 p-4 rounded-2xl bg-emerald-600 text-white">
+      <p class="text-xs font-bold opacity-80">⏰ PRÓXIMO HORÁRIO</p>
+      <p class="font-extrabold text-2xl mt-1">${next.time} — ${next.who}</p>
+      <p class="text-sm opacity-90">${next.type} • ${next.paid?'✓ Pago':'✗ Não pago'}</p></div>`
+     :'<div class="mt-3 p-4 rounded-2xl bg-slate-100 text-sm font-bold">✓ Consultas de hoje encerradas.</div>')
+    +`<div class="mt-3 space-y-2">${todays.map(a=>`
+     <div class="flex flex-wrap gap-2 justify-between rounded-xl p-3 text-sm ${next&&a===next?'bg-emerald-50 border-2 border-emerald-500 font-bold':'bg-slate-50'}">
+      <span><b>${a.time}</b> — ${a.who}${next&&a===next?' <span class="badge bg-emerald-600 text-white">PRÓXIMO</span>':''}</span>
+      <span>${a.type}</span>
+      <span class="font-bold ${a.paid?'text-emerald-700':'text-red-600'}">${a.paid?'✓ Pago':'✗ Não pago'}</span>
+     </div>`).join('')}</div>`; })()}
+ </div></div>`;
+ icons();
+}
+
+function clientAlerts(){ const today=new Date(); today.setHours(0,0,0,0);
+ const mine=AGENDA.filter(a=>a.who.toLowerCase().includes(currentUser.name.toLowerCase())&&a.dateISO);
+ const soon=mine.filter(a=>{const d=Math.round((new Date(a.dateISO+'T00:00:00')-today)/864e5); return d>=0&&d<=2;});
+ const u=USERS[currentUser.email]||{};
+ const pay=!u.paid&&u.dueDate&&Math.round((new Date(u.dueDate+'T00:00:00')-today)/864e5)<=3;
+ return soon.map(a=>`<div class="p-4 rounded-2xl bg-blue-50 border border-blue-200 text-sm mb-3">📅 <b>Lembrete:</b> sua consulta é ${fullDate(a.dateISO)} às ${a.time} (${a.type}).</div>`).join('')
+  +(pay?`<div class="p-4 rounded-2xl bg-amber-50 border border-amber-200 text-sm mb-3">💳 <b>Pagamento:</b> seu plano vence em ${fullDate(u.dueDate)}.</div>`:''); }
+function viewInicio(){ if(currentUser.admin) return viewDashboard();
+ const done=MEALS.filter((_,i)=>checked[currentUser.email+i]).length;
+ document.getElementById('main-content').innerHTML=`${clientAlerts()}
+ <div class="relative rounded-[28px] overflow-hidden mb-5">
+   <img src="https://images.unsplash.com/photo-1493770348161-369560ae357d?q=80&w=1200&auto=format&fit=crop" class="w-full h-52 sm:h-64 object-cover"/>
+   <div class="absolute inset-0 bg-gradient-to-t from-emerald-950/85 to-transparent flex items-end p-6">
+     <div class="text-white"><p class="text-sm text-emerald-200 font-bold">Olá, ${currentUser.name} 👋</p>
+     <h1 class="text-2xl sm:text-3xl font-extrabold">Seu plano de hoje</h1>
+     <p class="text-white/80 text-sm">${done} de ${MEALS.length} refeições concluídas • ${totalKcal()} kcal no dia</p></div>
+   </div>
+ </div>
+ <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-5">
+   ${[['flame',totalKcal()+' kcal','Meta do dia'],['glass-water','2,5 L','Água'],['trending-down',(currentUser.weight.at(-1)-currentUser.weight[0]).toFixed(1).replace('.',',')+' kg','Evolução'],['calendar','Sexta 16h','Próxima consulta']].map(([i,v,l])=>`
+   <div class="card p-4"><i data-lucide="${i}" class="w-5 h-5 text-emerald-600"></i><p class="font-extrabold text-lg mt-2">${v}</p><p class="text-xs text-slate-500">${l}</p></div>`).join('')}
+ </div>
+ <div class="grid sm:grid-cols-3 gap-3">
+   ${[['dieta','utensils','Ver dieta de hoje'],['receitas','chef-hat','Receitas da semana'],['evolucao','chart-line','Minha evolução']].map(([v,i,l])=>`
+   <button onclick="go('${v}')" class="card p-5 text-left font-extrabold flex items-center gap-3 active:scale-[.98]"><span class="w-10 h-10 rounded-2xl bg-emerald-50 text-emerald-700 flex items-center justify-center"><i data-lucide="${i}" class="w-5 h-5"></i></span>${l}</button>`).join('')}
+ </div>`;
+}
+function viewDieta(){ if(currentUser.admin){
+ document.getElementById('main-content').innerHTML=`<h1 class="text-2xl font-extrabold mb-1">Planos de dieta</h1>
+ <p class="text-sm text-slate-500 mb-5">Cadastre, edite o nome, os itens e exclua os planos. Depois vincule na ficha de cada cliente em Admin → Clientes.</p><div id="admin-body"></div>`;
+ adminPlanos(); icons(); return; }
+ document.getElementById('main-content').innerHTML=`
+ <h1 class="text-2xl font-extrabold mb-1">Dieta de hoje</h1>
+ <p class="text-sm text-slate-500 mb-5">Marque cada refeição ao concluir. Total: <b>${totalKcal()} kcal</b></p>
+ <div class="space-y-3">${MEALS.map((m,i)=>{ const on=!!checked[currentUser.email+i]; return `
+  <div class="card p-4 flex gap-4 items-start ${on?'opacity-70':''}">
+    <span class="w-11 h-11 shrink-0 rounded-2xl bg-emerald-50 text-emerald-700 flex items-center justify-center"><i data-lucide="${m.icon}" class="w-5 h-5"></i></span>
+    <div class="flex-1 min-w-0"><div class="flex flex-wrap gap-2 items-center"><b>${m.name}</b><span class="badge bg-slate-100 text-slate-600">${m.time}</span><span class="badge bg-emerald-50 text-emerald-700">${m.kcal} kcal</span></div>
+    <p class="text-sm text-slate-500 mt-1">${m.items}</p></div>
+    <button onclick="toggleMeal(${i})" class="w-9 h-9 shrink-0 rounded-full ${on?'bg-emerald-600 text-white':'bg-slate-100 text-slate-400'} flex items-center justify-center"><i data-lucide="check" class="w-5 h-5"></i></button>
+  </div>`}).join('')}</div>`+fichaCard();
+}
+function fichaCard(){ const f=(USERS[currentUser.email]||{}).ficha||FICHA;
+ const rows=[['Café da manhã',f.cafe],['Almoço',f.almoco],['Café da tarde',f.tarde],['Janta',f.janta],['Hidratação',f.hydration],['Observações',f.notes]].filter(r=>r[1]);
+ if(!rows.length) return '';
+ return `<div class="card p-5 mt-5"><b>Minha ficha nutricional</b>${rows.map(([l,v])=>`<p class="text-sm mt-2"><b class="text-emerald-700">${l}:</b> ${v}</p>`).join('')}</div>`; }
+function toggleMeal(i){ const k=currentUser.email+i; checked[k]=!checked[k]; localStorage.setItem('nutripro_checked',JSON.stringify(checked)); viewDieta(); icons(); }
+function viewReceitas(){ if(currentUser.admin){
+ document.getElementById('main-content').innerHTML=`<h1 class="text-2xl font-extrabold mb-1">Receitas dos clientes</h1>
+ <p class="text-sm text-slate-500 mb-5">Use os atalhos para ver as receitas de cada cliente. Só você cadastra, edita e apaga.</p><div id="admin-body"></div>`;
+ adminReceitas(); icons(); return; }
+ document.getElementById('main-content').innerHTML=`
+ <h1 class="text-2xl font-extrabold mb-5">Receitas fit da semana</h1>
+ <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">${RECIPES.filter(r=>r.client===currentUser.email).map(r=>`
+  <div class="card overflow-hidden"><img src="${r.img}" class="w-full h-44 object-cover"/>
+   <div class="p-4"><span class="badge bg-emerald-50 text-emerald-700">${r.day}</span>
+   <p class="font-extrabold mt-2">${r.name}</p><p class="text-sm text-slate-500">${r.kcal} kcal${r.desc?' • '+r.desc:''}</p>
+   ${r.preparo?`<details class="mt-3"><summary class="text-sm font-bold text-emerald-700 cursor-pointer">👩‍🍳 Modo de preparo</summary><p class="text-sm text-slate-600 whitespace-pre-wrap mt-2">${r.preparo}</p></details>`:''}
+   </div></div>`).join('')}</div>`;
+}
+
+function viewEvolucaoAdmin(){
+ const clients=Object.entries(USERS).filter(([,u])=>!u.admin);
+ document.getElementById('main-content').innerHTML=`
+ <h1 class="text-2xl font-extrabold mb-1">Evolução dos clientes</h1>
+ <p class="text-sm text-slate-500 mb-5">Relatório de evolução de cada cliente. Para registrar peso, cintura e gordura, use Admin → Clientes.</p>
+ <div class="space-y-4">${clients.map(([email,u])=>{ const w=u.weight||[]; const prog=u.progress||[]; return `
+  <div class="card p-5">
+   <div class="flex flex-wrap gap-3 items-center justify-between">
+    <div class="flex items-center gap-3">
+     <span class="w-11 h-11 rounded-full bg-emerald-600 text-white flex items-center justify-center font-extrabold">${u.name[0]}</span>
+     <div><b>${u.name}</b><p class="text-xs text-slate-500">${email}${u.phone?' • '+u.phone:''}</p></div>
+    </div>
+    <span class="badge ${u.status==='ativo'?'bg-emerald-50 text-emerald-700':u.status==='alerta'?'bg-amber-50 text-amber-700':'bg-red-50 text-red-700'}">${u.status}</span>
+   </div>
+   <div class="grid grid-cols-3 gap-3 mt-4 text-center">
+    <div class="bg-slate-50 rounded-2xl p-3"><p class="text-xs font-bold text-slate-500">INÍCIO</p><p class="font-extrabold">${w.length?String(w[0]).replace('.',',')+' kg':'—'}</p></div>
+    <div class="bg-slate-50 rounded-2xl p-3"><p class="text-xs font-bold text-slate-500">ATUAL</p><p class="font-extrabold text-emerald-700">${w.length?String(w.at(-1)).replace('.',',')+' kg':'—'}</p></div>
+    <div class="bg-slate-50 rounded-2xl p-3"><p class="text-xs font-bold text-slate-500">RESULTADO</p><p class="font-extrabold">${w.length?(w.at(-1)-w[0]).toFixed(1).replace('.',',')+' kg':'—'}</p></div>
+   </div>
+   <p class="text-sm mt-3"><b>Histórico de peso:</b> ${w.join(' → ')||'sem registros'}${u.goalWeight?' • <b>Meta:</b> '+u.goalWeight+' kg':''}</p>
+   ${prog.length?`<div class="mt-3 space-y-2">${prog.slice().reverse().map(p=>`
+     <div class="bg-slate-50 rounded-xl p-3 text-sm flex flex-wrap gap-x-4 gap-y-1">
+      <span>📅 ${p.date?fullDate(p.date):'sem data'}</span><span><b>${p.weight} kg</b></span>
+      ${p.waist?`<span>Cintura: ${p.waist} cm</span>`:''}${p.fat?`<span>Gordura: ${p.fat}%</span>`:''}
+      ${p.note?`<span class="text-slate-500">${p.note}</span>`:''}
+     </div>`).join('')}</div>`:'<p class="text-sm text-slate-500 mt-2">Sem registros de cintura/gordura ainda.</p>'}
+  </div>`}).join('')}</div>`;
+ icons();
+}
+
+function viewEvolucao(){ if(currentUser.admin) return viewEvolucaoAdmin();
+ const w=(USERS[currentUser.email]||currentUser).weight;
+ document.getElementById('main-content').innerHTML=`
+ <h1 class="text-2xl font-extrabold mb-5">Minha evolução</h1>
+ <div class="grid grid-cols-3 gap-3 mb-4">
+  <div class="card p-4 text-center"><p class="text-xs text-slate-500 font-bold">INÍCIO</p><p class="font-extrabold text-xl">${String(w[0]).replace('.',',')} kg</p></div>
+  <div class="card p-4 text-center"><p class="text-xs text-slate-500 font-bold">ATUAL</p><p class="font-extrabold text-xl text-emerald-700">${String(w.at(-1)).replace('.',',')} kg</p></div>
+  <div class="card p-4 text-center"><p class="text-xs text-slate-500 font-bold">RESULTADO</p><p class="font-extrabold text-xl">${(w.at(-1)-w[0]).toFixed(1).replace('.',',')} kg</p></div>
+ </div>
+ <div class="card p-4"><canvas id="weight-chart" height="220"></canvas></div>`;
+ if(chart) chart.destroy();
+ chart=new Chart(document.getElementById('weight-chart'),{type:'line',
+  data:{labels:['Semana 1','Semana 2','Semana 3','Semana 4','Semana 5'],
+  datasets:[{label:'Peso (kg)',data:w,borderColor:'#059669',backgroundColor:'rgba(5,150,105,.12)',fill:true,tension:.4,pointBackgroundColor:'#059669'}]},
+  options:{responsive:true,plugins:{legend:{display:false}}}});
+}
+function viewAgenda(){
+ const list=(currentUser.admin?AGENDA:AGENDA.filter(a=>a.who.toLowerCase().includes(currentUser.name.toLowerCase())))
+   .slice().sort((a,b)=>(a.dateISO||'').localeCompare(b.dateISO||'')||a.time.localeCompare(b.time));
+ const groups={}; list.forEach(a=>{ const k=a.dateISO||a.date; (groups[k]=groups[k]||[]).push(a); });
+ document.getElementById('main-content').innerHTML=`
+ <h1 class="text-2xl font-extrabold mb-1">Agenda</h1>
+ <p class="text-sm text-slate-500 mb-5">${currentUser.admin?'Todas as consultas de todos os clientes.':'Suas consultas.'}</p>
+ ${currentUser.admin?'':clientAlerts()}
+ ${currentUser.admin?`<div class="card p-4 mb-5"><b>Novo agendamento</b>
+  <div class="grid sm:grid-cols-2 gap-2 mt-3">
+   <select id="ag-who" class="input"><option value="">Selecione o cliente</option>
+    ${Object.entries(USERS).filter(([,u])=>!u.admin).map(([e,u])=>`<option value="${u.name}">${u.name}</option>`).join('')}</select>
+   ${inp('ag-date','Data','','date')}${inp('ag-time','Horário','','time')}
+   ${inp('ag-type','Tipo ex: Retorno presencial')}${inp('ag-value','Valor R$','','number')}
+   <select id="ag-paid" class="input"><option value="nao">Não pago</option><option value="sim">Pago</option></select>
+  </div>
+  <button onclick="addAgendaMain()" class="btn-primary px-5 py-3 rounded-2xl font-bold mt-3">+ Agendar e avisar cliente</button></div>`:''}
+ ${Object.entries(groups).map(([k,items])=>`
+  <h2 class="font-extrabold capitalize mt-5 mb-2">${items[0].dateISO?fullDate(items[0].dateISO):k}</h2>
+  <div class="space-y-3">${items.map(a=>{ const i=AGENDA.indexOf(a); return `
+   <div class="card p-4 flex flex-wrap gap-3 items-center justify-between">
+    <div><b>${a.who}</b><p class="text-sm text-slate-500">${a.type} • ${a.value?money(a.value):''} • <span class="font-bold ${a.paid?'text-emerald-700':'text-red-600'}">${a.paid?'✓ Pago':'✗ Não pago'}</span></p></div>
+    <div class="text-right"><p class="font-extrabold text-lg">${a.time}</p>
+    ${currentUser.admin?`<div class="flex gap-1 mt-1">
+      <button onclick="AGENDA[${i}].paid=!AGENDA[${i}].paid;saveDB();refresh()" class="px-3 py-1.5 rounded-lg bg-emerald-50 text-emerald-700 text-xs font-bold">${a.paid?'Desmarcar pago':'Marcar pago'}</button>
+      <button onclick="if(confirm('Excluir agendamento?')){AGENDA.splice(${i},1);saveDB();refresh()}" class="px-3 py-1.5 rounded-lg bg-red-50 text-red-600 text-xs font-bold">Excluir</button>
+    </div>`:''}</div>
+   </div>`}).join('')}</div>`).join('')||'<div class="card p-5 text-sm text-slate-500">Nenhuma consulta agendada.</div>'}`;
+ icons();
+}
+function addAgendaMain(){ if(!val('ag-who')||!val('ag-date')) return toast('Escolha cliente e data');
+ AGENDA.push({who:val('ag-who'),dateISO:val('ag-date'),date:val('ag-date').split('-').reverse().join('/'),
+  time:val('ag-time')||'09:00',type:val('ag-type')||'Consulta',value:val('ag-value'),paid:val('ag-paid')==='sim'});
+ saveDB(); toast('Consulta agendada ✓ alerta ativo para '+val('ag-who')); refresh(); }
+let cliFilter={name:'',phone:'',status:'',day:'',month:'',year:''};
+function cliPick(field,max,label){ return `<select onchange="cliFilter.${field}=this.value;viewClientes();icons()" class="input"><option value="">${label}</option>${Array.from({length:max},(_,i)=>i+1).map(n=>`<option value="${n}" ${+cliFilter[field]===n?'selected':''}>${String(n).padStart(2,'0')}</option>`).join('')}</select>`; }
+function cliYear(){ const y=new Date().getFullYear(); return `<select onchange="cliFilter.year=this.value;viewClientes();icons()" class="input"><option value="">Ano</option>${[y-1,y,y+1,y+2].map(n=>`<option value="${n}" ${+cliFilter.year===n?'selected':''}>${n}</option>`).join('')}</select>`; }
+function evoSummary(u){ const w=u.weight||[]; if(!w.length) return 'Sem registros';
+ const d=(w.at(-1)-w[0]).toFixed(1).replace('.',',');
+ return `${String(w[0]).replace('.',',')} kg → ${String(w.at(-1)).replace('.',',')} kg (${d>0?'+':''}${d} kg)`; }
+function viewClientes(){ if(!currentUser.admin) return go('inicio');
+ const color={ativo:'bg-emerald-50 text-emerald-700',alerta:'bg-amber-50 text-amber-700',vencida:'bg-red-50 text-red-700'};
+ const f=cliFilter;
+ const list=Object.entries(USERS).filter(([,u])=>!u.admin).filter(([email,u])=>{
+  const [yy,mm,dd]=(u.dueDate||'').split('-');
+  return (!f.name||u.name.toLowerCase().includes(f.name.toLowerCase())||email.includes(f.name.toLowerCase()))
+   &&(!f.phone||(u.phone||'').replace(/\D/g,'').includes(f.phone.replace(/\D/g,'')))
+   &&(!f.status||u.status===f.status)
+   &&(!f.day||+dd===+f.day)&&(!f.month||+mm===+f.month)&&(!f.year||+yy===+f.year); });
+ document.getElementById('main-content').innerHTML=`
+ <h1 class="text-2xl font-extrabold mb-1">Clientes</h1>
+ <p class="text-sm text-slate-500 mb-4">${list.length} cliente(s) na lista. Para cadastrar e editar, use Admin → Clientes.</p>
+ <div class="card p-4 mb-4"><b>Filtrar</b>
+  <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-2 mt-3">
+   <input value="${f.name}" oninput="cliFilter.name=this.value;viewClientes();icons();const el=document.getElementById('cli-name');el.focus();el.setSelectionRange(el.value.length,el.value.length)" id="cli-name" placeholder="Nome ou e-mail" class="input"/>
+   <input value="${f.phone}" oninput="cliFilter.phone=this.value;viewClientes();icons();const el=document.getElementById('cli-phone');el.focus();el.setSelectionRange(el.value.length,el.value.length)" id="cli-phone" placeholder="Telefone" class="input"/>
+   <select onchange="cliFilter.status=this.value;viewClientes();icons()" class="input">
+    <option value="">Todos os status</option>
+    ${['ativo','alerta','vencida'].map(s=>`<option value="${s}" ${f.status===s?'selected':''}>${s}</option>`).join('')}</select>
+  </div>
+  <p class="text-xs font-bold text-slate-500 mt-3 mb-1">VENCIMENTO (DIA / MÊS / ANO)</p>
+  <div class="grid grid-cols-3 gap-2">${cliPick('day',31,'Dia')}${cliPick('month',12,'Mês')}${cliYear()}</div>
+  <button onclick="cliFilter={name:'',phone:'',status:'',day:'',month:'',year:''};viewClientes();icons()" class="px-4 py-2 rounded-xl bg-slate-900 text-white text-sm font-bold mt-3">Limpar filtros</button>
+ </div>
+ <div class="card overflow-hidden"><div class="overflow-x-auto"><table class="w-full text-sm min-w-[720px]">
+  <thead><tr class="bg-slate-50 text-left text-xs text-slate-500">
+   <th class="p-3">CLIENTE</th><th class="p-3">TELEFONE</th><th class="p-3">STATUS</th>
+   <th class="p-3">EVOLUÇÃO</th><th class="p-3">VENCIMENTO</th><th class="p-3">PAGAMENTO</th></tr></thead>
+  <tbody>${list.map(([email,u])=>`
+   <tr class="border-t border-slate-100">
+    <td class="p-3"><div class="flex items-center gap-3">
+     <span class="w-10 h-10 shrink-0 rounded-full bg-emerald-600 text-white flex items-center justify-center font-extrabold">${u.name[0]}</span>
+     <div><b>${u.name}</b><p class="text-xs text-slate-500">${email}</p></div></div></td>
+    <td class="p-3">${u.phone?`<a target="_blank" href="https://wa.me/${u.phone.replace(/\D/g,'')}" class="font-bold text-emerald-700">${u.phone}</a>`:'—'}</td>
+    <td class="p-3"><span class="badge ${color[u.status]}">${u.status}</span></td>
+    <td class="p-3 font-bold">${evoSummary(u)}</td>
+    <td class="p-3">${fullDate(u.dueDate)}</td>
+    <td class="p-3 font-bold ${u.paid?'text-emerald-700':'text-red-600'}">${u.paid?'✓ Pago':'✗ Não pago'}</td>
+   </tr>`).join('')||'<tr><td colspan="6" class="p-4 text-slate-500">Nenhum cliente neste filtro.</td></tr>'}
+  </tbody></table></div></div>`;
+ icons();
+}
+
+/* ===== ADMINISTRAÇÃO COMPLETA ===== */
+let adminTab='clientes';
+function viewAdmin(){ if(!currentUser.admin) return go('inicio');
+ const tabs=[['clientes','Clientes'],['dieta','Dieta'],['receitas','Receitas'],['agenda','Agenda'],['planos','Planos de Dieta'],['ficha','Ficha Nutricional'],['abas','Abas e Links'],['config','Configurações']];
+ document.getElementById('main-content').innerHTML=`
+ <h1 class="text-2xl font-extrabold mb-1">Administração</h1>
+ <p class="text-sm text-slate-500 mb-4">Tudo que você alterar aqui aparece na hora para os clientes e fica salvo neste aparelho.</p>
+ <div class="flex gap-2 overflow-x-auto hide-scrollbar mb-5">${tabs.map(([t,l])=>`
+   <button onclick="adminTab='${t}';viewAdmin();icons()" class="px-4 py-2 rounded-full text-sm font-bold whitespace-nowrap ${adminTab===t?'bg-emerald-600 text-white':'bg-white border border-slate-200'}">${l}</button>`).join('')}</div>
+ <div id="admin-body"></div>`;
+ ({clientes:adminClientes,dieta:adminDieta,receitas:adminReceitas,agenda:adminAgenda,ficha:adminFicha,planos:adminPlanos,abas:adminAbas,config:adminConfig}[adminTab])();
+ icons();
+}
+const inp=(id,ph,val='',type='text')=>`<input id="${id}" type="${type}" placeholder="${ph}" value="${String(val).replace(/"/g,'&quot;')}" class="input"/>`;
+const val=id=>document.getElementById(id).value.trim();
+
+function adminClientes(){
+ const list=Object.entries(USERS).filter(([,u])=>!u.admin);
+ document.getElementById('admin-body').innerHTML=`
+ <div class="card p-4 mb-4"><b>Novo cliente</b>
+  <div class="grid sm:grid-cols-2 gap-2 mt-3">
+   ${inp('nc-name','Nome completo')}${inp('nc-email','E-mail','', 'email')}${inp('nc-pass','Senha','123456')}${inp('nc-phone','Telefone / WhatsApp')}
+   <select id="nc-status" class="input"><option value="ativo">Ativo</option><option value="alerta">Alerta 48h</option><option value="vencida">Vencida</option></select>
+   ${inp('nc-planType','Tipo de plano ex: Mensal')}${inp('nc-planValue','Valor do plano R$','','number')}${inp('nc-dueDate','Vencimento','','date')}
+   <select id="nc-paid" class="input"><option value="sim">Pago</option><option value="nao">Não pago</option></select>
+   ${inp('nc-initialWeight','Peso inicial kg','','number')}${inp('nc-goalWeight','Meta de peso kg','','number')}${inp('nc-height','Altura ex: 1,70')}
+   ${inp('nc-focusGoal','Objetivo ex: Emagrecimento')}${inp('nc-allergies','Alergias')}${inp('nc-restrictions','Restrições alimentares')}
+   ${inp('nc-mealPreference','Preferência alimentar')}${inp('nc-routine','Rotina / horários')}
+  </div>
+  <button onclick="addClient()" class="btn-primary px-5 py-3 rounded-2xl font-bold mt-3">+ Cadastrar cliente</button></div>
+ <div class="space-y-3">${list.map(([email,u])=>`
+  <div class="card p-4">
+   <div class="flex items-center gap-3 flex-wrap">
+    <span class="w-11 h-11 rounded-full bg-emerald-600 text-white flex items-center justify-center font-extrabold">${u.name[0]}</span>
+    <div class="flex-1 min-w-[160px]"><b>${u.name}</b><p class="text-sm text-slate-500">${email} • senha: ${u.pass}</p></div>
+    <select onchange="setStatus('${email}',this.value)" class="input !w-auto !py-2">
+      ${['ativo','alerta','vencida'].map(s=>`<option ${u.status===s?'selected':''} value="${s}">${s}</option>`).join('')}
+    </select>
+    <button onclick="delClient('${email}')" class="p-2.5 rounded-xl bg-red-50 text-red-600"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+   </div>
+   <div class="flex gap-2 mt-3 flex-wrap items-center">
+     <span class="text-xs font-bold text-slate-500">PESO ATUAL (kg)</span>
+     <input id="w-${email}" type="number" step="0.1" value="${u.weight.at(-1)}" class="input !w-28 !py-2"/>
+     <button onclick="addWeight('${email}')" class="px-4 py-2 rounded-xl bg-emerald-50 text-emerald-700 text-sm font-bold">Registrar peso</button>
+     <span class="text-xs text-slate-400">Histórico: ${u.weight.join(' → ')}</span>
+   </div>
+   <div class="grid sm:grid-cols-3 gap-2 mt-3 text-sm">
+     ${[['phone','WhatsApp'],['planType','Plano'],['planValue','Valor R$'],['dueDate','Vencimento'],['goalWeight','Meta kg'],['height','Altura'],['focusGoal','Objetivo'],['allergies','Alergias'],['restrictions','Restrições'],['mealPreference','Preferência'],['routine','Rotina']].map(([k,l])=>`
+     <label class="text-xs font-bold text-slate-500">${l}<input id="f-${k}-${email}" value="${(u[k]||'').toString().replace(/"/g,'&quot;')}" class="input !py-2 mt-1"/></label>`).join('')}
+     <label class="text-xs font-bold text-slate-500">Pagamento<select id="f-paid-${email}" class="input !py-2 mt-1"><option value="sim" ${u.paid?'selected':''}>Pago</option><option value="nao" ${!u.paid?'selected':''}>Não pago</option></select></label>
+   </div>
+   <div class="flex gap-2 mt-3 flex-wrap">
+     <button onclick="saveClientDetails('${email}')" class="px-4 py-2 rounded-xl bg-emerald-600 text-white text-sm font-bold">Salvar ficha do cliente</button>
+     ${u.phone?`<a target="_blank" href="https://wa.me/${u.phone.replace(/\D/g,'')}" class="px-4 py-2 rounded-xl bg-[#25D366]/10 text-emerald-700 text-sm font-bold">Chamar no WhatsApp</a>`:''}
+     <button onclick="resetPass('${email}')" class="px-4 py-2 rounded-xl bg-slate-100 text-sm font-bold">Resetar senha p/ 123456</button>
+   </div>
+   <div class="flex gap-2 mt-3 flex-wrap items-center">
+     <span class="text-xs font-bold text-slate-500">EVOLUÇÃO:</span>
+     <input id="waist-${email}" type="number" step="0.1" placeholder="Cintura cm" class="input !w-32 !py-2"/>
+     <input id="fat-${email}" type="number" step="0.1" placeholder="% gordura" class="input !w-32 !py-2"/>
+     <input id="pdate-${email}" type="date" class="input !w-40 !py-2"/>
+     <input id="pnote-${email}" placeholder="Observação" class="input !w-44 !py-2"/>
+   </div>
+   <div class="mt-4 pt-4 border-t border-slate-100">
+     <b class="text-sm">🥗 Ficha nutricional de ${u.name}</b>
+     <p class="text-xs text-slate-400 mb-3">Escolha um plano pré-cadastrado ou escreva a ficha personalizada deste cliente.</p>
+     ${PLAN_CATS.map(([cat,label])=>{ const f=(u.ficha||{}); return `
+     <div class="grid sm:grid-cols-[220px_1fr] gap-2 mb-2">
+       <label class="text-xs font-bold text-slate-500">${label.toUpperCase()}
+         <select id="plan-${cat}-${email}" onchange="applyPlan('${email}','${cat}',this.value)" class="input !py-2 mt-1">
+           <option value="">— Personalizado —</option>
+           ${PLANS[cat].map(pl=>`<option value="${pl.id}" ${f[cat+'Plan']===pl.id?'selected':''}>${pl.name} (${pl.kcal} kcal)</option>`).join('')}
+         </select></label>
+       <label class="text-xs font-bold text-slate-500">FICHA DO CLIENTE
+         <textarea id="ficha-${cat}-${email}" rows="2" class="input mt-1">${f[cat]||''}</textarea></label>
+     </div>`}).join('')}
+     <div class="grid sm:grid-cols-2 gap-2">
+       <label class="text-xs font-bold text-slate-500">HIDRATAÇÃO<input id="ficha-hydration-${email}" value="${(u.ficha||{}).hydration||''}" placeholder="Ex: 2,5 L por dia" class="input !py-2 mt-1"/></label>
+       <label class="text-xs font-bold text-slate-500">OBSERVAÇÕES<input id="ficha-notes-${email}" value="${(u.ficha||{}).notes||''}" class="input !py-2 mt-1"/></label>
+     </div>
+     <button onclick="saveClientFicha('${email}')" class="btn-primary px-5 py-2.5 rounded-2xl font-bold text-sm mt-3">Salvar ficha de ${u.name}</button>
+   </div>
+  </div>`).join('')||'<p class="text-slate-500">Nenhum cliente.</p>'}</div>`;
+}
+function addClient(){
+ const name=val('nc-name'),email=val('nc-email').toLowerCase(),pass=val('nc-pass')||'123456',status=val('nc-status');
+ if(!name||!email) return toast('Preencha nome e e-mail');
+ if(USERS[email]) return toast('Esse e-mail já existe');
+ USERS[email]={pass,name,role:'Cliente • '+status,status,weight:[+val('nc-initialWeight')||70],
+  phone:val('nc-phone'),planType:val('nc-planType'),planValue:val('nc-planValue'),dueDate:val('nc-dueDate'),
+  paid:val('nc-paid')==='sim',initialWeight:val('nc-initialWeight'),goalWeight:val('nc-goalWeight'),height:val('nc-height'),
+  focusGoal:val('nc-focusGoal'),allergies:val('nc-allergies'),restrictions:val('nc-restrictions'),
+  mealPreference:val('nc-mealPreference'),routine:val('nc-routine'),progress:[]};
+ saveDB(); toast('Cliente cadastrado ✓'); viewAdmin(); icons();
+}
+function delClient(email){ if(confirm('Excluir '+USERS[email].name+'?')){ delete USERS[email]; saveDB(); viewAdmin(); icons(); } }
+function setStatus(email,s){ USERS[email].status=s; USERS[email].role='Cliente • '+s; saveDB(); toast('Status atualizado ✓'); }
+function addWeight(email){ const w=parseFloat(document.getElementById('w-'+email).value); if(!w) return;
+ USERS[email].weight.push(w);
+ USERS[email].progress=USERS[email].progress||[];
+ USERS[email].progress.push({weight:w,waist:val('waist-'+email),fat:val('fat-'+email),date:val('pdate-'+email),note:val('pnote-'+email)});
+ saveDB(); toast('Evolução registrada ✓'); viewAdmin(); icons(); }
+function saveClientDetails(email){ const u=USERS[email];
+ ['phone','planType','planValue','dueDate','goalWeight','height','focusGoal','allergies','restrictions','mealPreference','routine']
+ .forEach(k=>u[k]=val('f-'+k+'-'+email));
+ u.paid=val('f-paid-'+email)==='sim'; saveDB(); toast('Ficha salva ✓'); viewAdmin(); icons(); }
+function resetPass(email){ USERS[email].pass='123456'; saveDB(); toast('Senha resetada para 123456'); viewAdmin(); icons(); }
+
+function adminDieta(){
+ document.getElementById('admin-body').innerHTML=`
+ <div class="card p-4 mb-4"><b>Nova refeição</b>
+  <div class="grid sm:grid-cols-2 gap-2 mt-3">${inp('nm-time','Horário ex: 07:00')}${inp('nm-name','Nome ex: Café da manhã')}${inp('nm-items','Itens da refeição')}${inp('nm-kcal','Kcal','','number')}</div>
+  <button onclick="addMeal()" class="btn-primary px-5 py-3 rounded-2xl font-bold mt-3">+ Adicionar refeição</button></div>
+ <div class="space-y-3">${MEALS.map((m,i)=>`
+  <div class="card p-4"><div class="grid sm:grid-cols-[90px_1fr_90px_auto] gap-2">
+   <input id="m-time-${i}" value="${m.time}" class="input !py-2"/>
+   <input id="m-name-${i}" value="${m.name}" class="input !py-2"/>
+   <input id="m-kcal-${i}" type="number" value="${m.kcal}" class="input !py-2"/>
+   <button onclick="delMeal(${i})" class="p-2.5 rounded-xl bg-red-50 text-red-600"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+  </div>
+  <input id="m-items-${i}" value="${m.items.replace(/"/g,'&quot;')}" class="input !py-2 mt-2"/>
+  <button onclick="saveMeal(${i})" class="px-4 py-2 rounded-xl bg-emerald-50 text-emerald-700 text-sm font-bold mt-2">Salvar refeição</button></div>`).join('')}</div>`;
+}
+function addMeal(){ if(!val('nm-name')) return toast('Dê um nome à refeição');
+ MEALS.push({time:val('nm-time')||'12:00',name:val('nm-name'),items:val('nm-items'),kcal:+val('nm-kcal')||0,icon:'utensils'});
+ saveDB(); toast('Refeição adicionada ✓'); viewAdmin(); icons(); }
+function saveMeal(i){ MEALS[i]={...MEALS[i],time:val('m-time-'+i),name:val('m-name-'+i),items:val('m-items-'+i),kcal:+val('m-kcal-'+i)||0};
+ saveDB(); toast('Dieta atualizada ✓'); }
+function delMeal(i){ if(confirm('Excluir esta refeição?')){ MEALS.splice(i,1); saveDB(); viewAdmin(); icons(); } }
+
+let recipeFilter='todas';
+function adminReceitas(){
+ const clients=Object.entries(USERS).filter(([,u])=>!u.admin);
+ const shortcuts=`<div class="flex gap-2 overflow-x-auto hide-scrollbar mb-4">
+  <button onclick="recipeFilter='todas';adminReceitas();icons()" class="px-4 py-2 rounded-full text-sm font-bold whitespace-nowrap ${recipeFilter==='todas'?'bg-emerald-600 text-white':'bg-white border'}">Todas (${RECIPES.length})</button>
+  <button onclick="recipeFilter='todos';adminReceitas();icons()" class="px-4 py-2 rounded-full text-sm font-bold whitespace-nowrap ${recipeFilter==='todos'?'bg-emerald-600 text-white':'bg-white border'}">Para todos</button>
+  ${clients.map(([e,u])=>`<button onclick="recipeFilter='${e}';adminReceitas();icons()" class="px-4 py-2 rounded-full text-sm font-bold whitespace-nowrap ${recipeFilter===e?'bg-emerald-600 text-white':'bg-white border'}">${u.name} (${RECIPES.filter(r=>r.client===e).length})</button>`).join('')}
+ </div>`;
+ document.getElementById('admin-body').innerHTML=shortcuts+`
+ <div class="card p-4 mb-4"><b>Nova receita / produto</b>
+  <div class="grid sm:grid-cols-2 gap-2 mt-3">${inp('nr-day','Dia ex: Segunda')}${inp('nr-name','Nome da receita')}${inp('nr-img','URL da foto (ou envie abaixo)')}
+   <label class="text-xs font-bold text-slate-500">ENVIAR FOTO DO PRODUTO<input id="nr-file" type="file" accept="image/*" class="input mt-1"/></label>
+   ${inp('nr-desc','Descrição do produto/receita')}
+   <label class="text-xs font-bold text-slate-500">PARA QUAL CLIENTE?<select id="nr-client" class="input mt-1">
+     <option value="todos">Todos os clientes</option>
+     ${Object.entries(USERS).filter(([,u])=>!u.admin).map(([e,u])=>`<option value="${e}">${u.name}</option>`).join('')}
+   </select></label>
+   <label class="text-xs font-bold text-slate-500 sm:col-span-2">MODO DE PREPARO<textarea id="nr-preparo" rows="3" placeholder="Passo a passo de como fazer o prato..." class="input mt-1"></textarea></label>${inp('nr-kcal','Kcal','','number')}</div>
+  <button onclick="addRecipe()" class="btn-primary px-5 py-3 rounded-2xl font-bold mt-3">+ Adicionar receita</button></div>
+ <div class="grid sm:grid-cols-2 gap-3">${RECIPES.map((r,i)=>({r,i})).filter(({r})=>recipeFilter==='todas'||(r.client||'todos')===recipeFilter).map(({r,i})=>`
+  <div class="card overflow-hidden"><img src="${r.img}" class="w-full h-32 object-cover"/>
+   <div class="p-4"><b>${r.day} — ${r.name}</b><p class="text-sm text-slate-500">${r.kcal} kcal</p>
+   <button onclick="delRecipe(${i})" class="px-4 py-2 rounded-xl bg-red-50 text-red-600 text-sm font-bold mt-2">Excluir</button></div></div>`).join('')}</div>`;
+}
+function readImg(inputId,cb){ const f=document.getElementById(inputId).files[0];
+ if(!f) return cb(null); const r=new FileReader(); r.onload=()=>cb(r.result); r.readAsDataURL(f); }
+function addRecipe(){ if(!val('nr-name')) return toast('Dê um nome ao produto/receita');
+ readImg('nr-file',img=>{
+  RECIPES.push({day:val('nr-day')||'Hoje',name:val('nr-name'),desc:val('nr-desc'),preparo:val('nr-preparo'),client:val('nr-client'),kcal:+val('nr-kcal')||0,
+   img:img||val('nr-img')||'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?q=80&w=800&auto=format&fit=crop'});
+  saveDB(); toast('Produto cadastrado ✓'); viewAdmin(); icons(); }); }
+function saveRecipe(i){ readImg('er-file-'+i,img=>{
+  RECIPES[i]={...RECIPES[i],day:val('er-day-'+i),name:val('er-name-'+i),desc:val('er-desc-'+i),preparo:val('er-preparo-'+i),client:val('er-client-'+i),
+   kcal:+val('er-kcal-'+i)||0,img:img||val('er-img-'+i)||RECIPES[i].img};
+  saveDB(); toast('Produto atualizado ✓'); viewAdmin(); icons(); }); }
+function delRecipe(i){ if(confirm('Excluir esta receita?')){ RECIPES.splice(i,1); saveDB(); viewAdmin(); icons(); } }
+
+function adminAgenda(){
+ document.getElementById('admin-body').innerHTML=`
+ <div class="card p-4 mb-4"><b>Novo agendamento</b>
+  <div class="grid sm:grid-cols-2 gap-2 mt-3">${inp('na-date','Data','','date')}${inp('na-time','Hora ex: 16:00')}${inp('na-who','Cliente')}${inp('na-type','Tipo ex: Retorno presencial')}${inp('na-value','Valor R$','','number')}<select id="na-paid" class="input"><option value="nao">Não pago</option><option value="sim">Pago</option></select></div>
+  <button onclick="addAgenda()" class="btn-primary px-5 py-3 rounded-2xl font-bold mt-3">+ Agendar</button></div>
+ <div class="space-y-3">${AGENDA.map((a,i)=>`
+  <div class="card p-4 flex items-center gap-3"><div class="flex-1"><b>${a.who}</b>
+   <p class="text-sm text-slate-500">${a.dateISO?fullDate(a.dateISO):a.date} às ${a.time} • ${a.type}</p></div>
+   <button onclick="delAgenda(${i})" class="p-2.5 rounded-xl bg-red-50 text-red-600"><i data-lucide="trash-2" class="w-4 h-4"></i></button></div>`).join('')}</div>`;
+}
+function addAgenda(){ if(!val('na-who')) return toast('Informe o cliente');
+ AGENDA.push({date:val('na-date')?val('na-date').split('-').reverse().join('/'):'Hoje',dateISO:val('na-date'),time:val('na-time')||'09:00',who:val('na-who'),type:val('na-type')||'Consulta',value:val('na-value'),paid:val('na-paid')==='sim'});
+ saveDB(); toast('Agendado ✓'); viewAdmin(); icons(); }
+function delAgenda(i){ if(confirm('Excluir este agendamento?')){ AGENDA.splice(i,1); saveDB(); viewAdmin(); icons(); } }
+
+
+
+function adminPlanos(){
+ document.getElementById('admin-body').innerHTML=PLAN_CATS.map(([cat,label])=>`
+ <div class="card p-4 mb-4"><b>${label}</b>
+  <div class="space-y-3 mt-3">${PLANS[cat].map((pl,i)=>`
+   <div class="grid sm:grid-cols-[160px_1fr_90px_auto] gap-2">
+    <input id="pl-name-${cat}-${i}" value="${pl.name.replace(/"/g,'&quot;')}" class="input !py-2"/>
+    <input id="pl-items-${cat}-${i}" value="${pl.items.replace(/"/g,'&quot;')}" class="input !py-2"/>
+    <input id="pl-kcal-${cat}-${i}" type="number" value="${pl.kcal}" class="input !py-2"/>
+    <div class="flex gap-1">
+     <button onclick="savePlan('${cat}',${i})" class="px-3 py-2 rounded-xl bg-emerald-50 text-emerald-700 text-sm font-bold">Salvar</button>
+     <button onclick="delPlan('${cat}',${i})" class="p-2.5 rounded-xl bg-red-50 text-red-600"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+    </div>
+   </div>`).join('')}</div>
+  <button onclick="addPlan('${cat}','${label}')" class="px-4 py-2.5 rounded-xl bg-slate-900 text-white text-sm font-bold mt-3">+ Novo plano de ${label.toLowerCase()}</button>
+ </div>`).join('');
+}
+function addPlan(cat,label){ const n=PLANS[cat].length+1;
+ PLANS[cat].push({id:cat+Date.now(),name:label.split(' ').pop()+' '+n,items:'',kcal:0});
+ saveDB(); viewAdmin(); icons(); }
+function savePlan(cat,i){ PLANS[cat][i]={...PLANS[cat][i],name:val('pl-name-'+cat+'-'+i),
+ items:val('pl-items-'+cat+'-'+i),kcal:+val('pl-kcal-'+cat+'-'+i)||0};
+ saveDB(); toast('Plano salvo ✓'); }
+function delPlan(cat,i){ if(confirm('Excluir o plano '+PLANS[cat][i].name+'?')){
+ PLANS[cat].splice(i,1); saveDB(); viewAdmin(); icons(); } }
+function applyPlan(email,cat,planId){ if(!planId) return;
+ const pl=PLANS[cat].find(p=>p.id===planId); if(!pl) return;
+ document.getElementById('ficha-'+cat+'-'+email).value=pl.name+': '+pl.items+' ('+pl.kcal+' kcal)'; }
+function saveClientFicha(email){ const u=USERS[email]; u.ficha=u.ficha||{};
+ PLAN_CATS.forEach(([cat])=>{ u.ficha[cat]=val('ficha-'+cat+'-'+email);
+   u.ficha[cat+'Plan']=val('plan-'+cat+'-'+email); });
+ u.ficha.hydration=val('ficha-hydration-'+email); u.ficha.notes=val('ficha-notes-'+email);
+ saveDB(); toast('Ficha de '+u.name+' salva ✓'); }
+
+function adminFicha(){
+ document.getElementById('admin-body').innerHTML=`
+ <div class="card p-4 space-y-3"><b>Ficha nutricional (aparece na dieta do cliente)</b>
+  ${[['cafe','Café da manhã'],['almoco','Almoço'],['tarde','Lanche da tarde'],['janta','Janta'],['hydration','Hidratação'],['notes','Observações']].map(([k,l])=>`
+  <label class="block text-xs font-bold text-slate-500">${l.toUpperCase()}
+  <textarea id="ficha-${k}" rows="2" class="input mt-1">${FICHA[k]||''}</textarea></label>`).join('')}
+  <button onclick="saveFicha()" class="btn-primary px-5 py-3 rounded-2xl font-bold">Salvar ficha</button></div>`;
+}
+function saveFicha(){ ['cafe','almoco','tarde','janta','hydration','notes'].forEach(k=>FICHA[k]=val('ficha-'+k));
+ saveDB(); toast('Ficha nutricional salva ✓'); }
+function adminAbas(){
+ document.getElementById('admin-body').innerHTML=`
+ <div class="card p-4 mb-4"><b>Nova aba personalizada</b>
+  <div class="grid gap-2 mt-3">${inp('ct-label','Nome da aba')}
+  <textarea id="ct-content" rows="4" placeholder="Conteúdo da aba" class="input"></textarea></div>
+  <button onclick="addTab()" class="btn-primary px-5 py-3 rounded-2xl font-bold mt-3">+ Criar aba</button>
+  <div class="mt-4 space-y-2">${CUSTOM_TABS.map((t,i)=>`<div class="flex justify-between items-center bg-slate-50 rounded-xl p-3"><b>${t.label}</b>
+   <button onclick="CUSTOM_TABS.splice(${i},1);saveDB();buildNav();viewAdmin();icons()" class="text-red-600 text-sm font-bold">Excluir</button></div>`).join('')}</div></div>
+ <div class="card p-4"><b>Links do menu</b>
+  <div class="grid sm:grid-cols-2 gap-2 mt-3">${inp('ml-label','Nome do link')}${inp('ml-url','https://...')}</div>
+  <button onclick="addLink()" class="btn-primary px-5 py-3 rounded-2xl font-bold mt-3">+ Adicionar link</button>
+  <div class="mt-4 space-y-2">${MENU_LINKS.map((l,i)=>`<div class="flex justify-between items-center bg-slate-50 rounded-xl p-3">
+   <a href="${l.url}" target="_blank" class="font-bold text-emerald-700">${l.label}</a>
+   <button onclick="MENU_LINKS.splice(${i},1);saveDB();viewAdmin();icons()" class="text-red-600 text-sm font-bold">Excluir</button></div>`).join('')}</div></div>`;
+}
+function addTab(){ if(!val('ct-label')) return toast('Dê um nome à aba');
+ CUSTOM_TABS.push({label:val('ct-label'),content:val('ct-content')}); saveDB(); buildNav(); toast('Aba criada ✓'); viewAdmin(); icons(); }
+function addLink(){ if(!val('ml-label')||!val('ml-url')) return toast('Preencha nome e URL');
+ MENU_LINKS.push({label:val('ml-label'),url:val('ml-url')}); saveDB(); toast('Link adicionado ✓'); viewAdmin(); icons(); }
+
+function adminConfig(){
+ document.getElementById('admin-body').innerHTML=`
+ <div class="card p-4 space-y-3"><b>Configurações do app</b>
+  <label class="block text-xs font-bold text-slate-500">NOME DO APP</label>${inp('cfg-name','NutriPro',CONFIG.appName)}
+  <label class="block text-xs font-bold text-slate-500">WHATSAPP DA NUTRI (DDI+DDD+NÚMERO)</label>${inp('cfg-whats','Ex: 5531999999999',CONFIG.whatsapp)}
+  <label class="block text-xs font-bold text-slate-500">URL DA LOGO</label>${inp('cfg-logo','https://...',CONFIG.logoUrl)}
+  <label class="block text-xs font-bold text-slate-500">TÍTULO AO COMPARTILHAR</label>${inp('cfg-ogtitle','',CONFIG.ogTitle)}
+  <label class="block text-xs font-bold text-slate-500">DESCRIÇÃO AO COMPARTILHAR</label>${inp('cfg-ogdesc','',CONFIG.ogDesc)}
+  <label class="block text-xs font-bold text-slate-500">IMAGEM AO COMPARTILHAR (1200x630)</label>${inp('cfg-ogimage','https://...',CONFIG.ogImage)}
+  <label class="block text-xs font-bold text-slate-500">INSTAGRAM</label>${inp('cfg-instagram','https://instagram.com/...',CONFIG.instagram)}
+  <label class="block text-xs font-bold text-slate-500">FACEBOOK</label>${inp('cfg-facebook','https://facebook.com/...',CONFIG.facebook)}
+  <label class="block text-xs font-bold text-slate-500">YOUTUBE</label>${inp('cfg-youtube','https://youtube.com/...',CONFIG.youtube)}
+  <button onclick="saveConfig()" class="btn-primary px-5 py-3 rounded-2xl font-bold">Salvar configurações</button>
+ </div>
+ <div class="card p-4 mt-4"><b>Dados</b>
+  <p class="text-sm text-slate-500 mt-1">Exporte uma cópia de segurança ou volte tudo ao padrão de demonstração.</p>
+  <div class="flex gap-2 mt-3 flex-wrap">
+   <button onclick="exportDB()" class="px-4 py-2.5 rounded-xl bg-slate-900 text-white text-sm font-bold">Exportar backup</button>
+   <button onclick="resetDB()" class="px-4 py-2.5 rounded-xl bg-red-50 text-red-600 text-sm font-bold">Restaurar padrão</button>
+  </div></div>`;
+}
+function saveConfig(){ CONFIG.appName=val('cfg-name')||'NutriPro'; CONFIG.whatsapp=val('cfg-whats').replace(/\D/g,'');
+ CONFIG.logoUrl=val('cfg-logo'); CONFIG.ogTitle=val('cfg-ogtitle'); CONFIG.ogDesc=val('cfg-ogdesc');
+ CONFIG.ogImage=val('cfg-ogimage'); CONFIG.instagram=val('cfg-instagram');
+ CONFIG.facebook=val('cfg-facebook'); CONFIG.youtube=val('cfg-youtube');
+ saveDB(); toast('Configurações salvas ✓'); }
+function exportDB(){ const a=document.createElement('a');
+ a.href=URL.createObjectURL(new Blob([localStorage.getItem('nutripro_db')||'{}'],{type:'application/json'}));
+ a.download='nutripro-backup.json'; a.click(); }
+function resetDB(){ if(confirm('Apagar todas as alterações e voltar ao padrão?')){
+ localStorage.removeItem('nutripro_db'); sessionStorage.removeItem('nutripro_user'); location.reload(); } }
+
+async function shareApp(){
+ const data={title:'NutriPro — Gestão de Nutrição',text:'Sua evolução, seu plano, em um só lugar.',url:location.href};
+ if(navigator.share){ try{await navigator.share(data);}catch(e){} }
+ else{ try{await navigator.clipboard.writeText(location.href); toast('Link copiado!');}catch(e){ toast(location.href); } }
+}
+function triggerInstallPWA(){ toast('Menu do navegador → Adicionar à tela inicial'); }
+function openWhatsAppSupport(){ window.open('https://wa.me/'+(CONFIG.whatsapp||''),'_blank'); }
+
+window.addEventListener('DOMContentLoaded',()=>{
+ icons();
+ const saved=sessionStorage.getItem('nutripro_user');
+ if(saved&&USERS[saved]){ currentUser={email:saved,...USERS[saved]}; enterApp(); }
+});
 </script>
 </body>
 </html>
